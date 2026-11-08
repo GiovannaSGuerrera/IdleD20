@@ -87,5 +87,15 @@ func _check() -> void:
 		push_error("Disabling repeat failed to stop after the current battle")
 		quit(1)
 		return
-	print("PASS main scene, formation, expedition, equipment UI, reload and repeat")
+	var fallen: Array[Dictionary] = [{"name": "Néria", "role": "burst", "position": 0, "hp": 0, "max_hp": 48}]
+	var living: Array[Dictionary] = []
+	var events: Array[Dictionary] = [{"source": "Errante", "target": "Néria", "action": "attack", "amount": 48, "roll": 20}]
+	view.arena.present(fallen, living, events)
+	view.arena.death_ages["Néria"] = 0.4
+	view.arena.present(fallen, living, events)
+	if view.arena.death_ages["Néria"] < 0.4:
+		push_error("Death animation restarted on the next combat round")
+		quit(1)
+		return
+	print("PASS main scene, formation, arena animation state, equipment UI, reload and repeat")
 	quit()
