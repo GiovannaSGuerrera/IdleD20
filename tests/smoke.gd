@@ -26,6 +26,17 @@ func _check() -> void:
 		push_error("Expedition did not start through the main scene")
 		quit(1)
 		return
+	view._tick()
+	if view.arena.effects.is_empty() or view.arena.actors.size() != view.expedition.battle.allies.size() + view.expedition.battle.enemies.size():
+		push_error("Arena did not receive real combat events and units")
+		quit(1)
+		return
+	for unit in view.expedition.battle.enemies:
+		var drawn: Dictionary = view.arena.actors[view.expedition.battle.allies.size() + unit.position]
+		if drawn.hp != unit.hp:
+			push_error("Displayed health diverged from the combat engine")
+			quit(1)
+			return
 	for round_index in 80:
 		view._tick()
 		if not view.expedition.active():
@@ -34,6 +45,16 @@ func _check() -> void:
 		push_error("Expedition did not resolve and reward the party")
 		quit(1)
 		return
+	if view.arena.result_text.is_empty():
+		push_error("Missing visual result")
+		quit(1)
+		return
+	view.compact.pressed.emit()
+	if not view.is_compact or view.details.visible:
+		push_error("Compact controls did not hide the expanded panel")
+		quit(1)
+		return
+	view.compact.pressed.emit()
 	var restored := scene.instantiate()
 	root.add_child(restored)
 	if restored.expedition.snapshot() != view.expedition.snapshot():
@@ -46,6 +67,17 @@ func _check() -> void:
 		quit(1)
 		return
 	restored.repeat.button_pressed = false
+	view._tick()
+	if view.arena.effects.is_empty() or view.arena.actors.size() != view.expedition.battle.allies.size() + view.expedition.battle.enemies.size():
+		push_error("Arena did not receive real combat events and units")
+		quit(1)
+		return
+	for unit in view.expedition.battle.enemies:
+		var drawn: Dictionary = view.arena.actors[view.expedition.battle.allies.size() + unit.position]
+		if drawn.hp != unit.hp:
+			push_error("Displayed health diverged from the combat engine")
+			quit(1)
+			return
 	for round_index in 80:
 		restored._tick()
 		if not restored.expedition.active():

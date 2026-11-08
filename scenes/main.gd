@@ -1,5 +1,6 @@
 extends CenterContainer
 
+const Arena = preload("res://scenes/arena.gd")
 const Expedition = preload("res://campaign/expedition.gd")
 const Heroes = preload("res://data/heroes.gd")
 const Gear = preload("res://campaign/gear.gd")
@@ -11,7 +12,13 @@ const ACTIONS := {"attack": "Ataque", "guard": "Juramento do Guardião", "heal":
 var expedition := Expedition.new()
 var choices: Array[OptionButton] = []
 var status := Label.new()
-var field := RichTextLabel.new()
+var arena := Arena.new()
+var layout := VBoxContainer.new()
+var details := VBoxContainer.new()
+var inventory := VBoxContainer.new()
+var compact := Button.new()
+var pinned := CheckButton.new()
+var is_compact := false
 var feed := RichTextLabel.new()
 var launch := Button.new()
 var timer := Timer.new()
@@ -50,16 +57,15 @@ func _ready() -> void:
 			save_notice.text = "Offline: %d vitórias, %d derrotas, %d itens." % [summary.wins, summary.losses, summary.items]
 		else:
 			expedition.restore(before)
-	var layout := VBoxContainer.new()
-	layout.custom_minimum_size.x = 680
-	layout.add_theme_constant_override("separation", 12)
+	layout.custom_minimum_size.x = 760
+	layout.add_theme_constant_override("separation", 7)
 	add_child(layout)
 	var title: Label = $Title
 	remove_child(title)
 	layout.add_child(title)
 	layout.add_child(status)
 	var formation := HBoxContainer.new()
-	layout.add_child(formation)
+	details.add_child(formation)
 	for index in 3:
 		var slot := VBoxContainer.new()
 		formation.add_child(slot)
@@ -88,16 +94,32 @@ func _ready() -> void:
 	offline.text = "Progresso offline"
 	offline.toggled.connect(func(_enabled: bool) -> void: _save())
 	actions.add_child(offline)
-	field.custom_minimum_size.y = 95
-	feed.custom_minimum_size.y = 122
+	compact.text = "Compacto"
+	compact.pressed.connect(func() -> void: _set_compact(not is_compact))
+	actions.add_child(compact)
+	pinned.text = "Sempre visível"
+	pinned.toggled.connect(func(enabled: bool) -> void: get_window().always_on_top = enabled)
+	actions.add_child(pinned)
+	arena.custom_minimum_size.y = 228
+	layout.add_child(arena)
+	layout.add_child(details)
+	var open_inventory := CheckButton.new()
+	open_inventory.text = "Inventário"
+	open_inventory.button_pressed = true
+	open_inventory.toggled.connect(func(enabled: bool) -> void: inventory.visible = enabled)
+	details.add_child(open_inventory)
+	feed.custom_minimum_size.y = 84
 	feed.scroll_following = true
-	layout.add_child(field)
-	layout.add_child(feed)
-	layout.add_child(save_notice)
-	_build_inventory(layout)
+	details.add_child(feed)
+	details.add_child(save_notice)
+	details.add_child(inventory)
+	_build_inventory(inventory)
 	add_child(timer)
 	timer.wait_time = 0.65
 	timer.timeout.connect(_tick)
+	get_window().focus_entered.connect(func() -> void: Engine.max_fps = 60)
+	get_window().focus_exited.connect(func() -> void: Engine.max_fps = 15)
+	Engine.max_fps = 60
 	if expedition.recovery_remaining(_now()) > 0:
 		timer.start()
 	_refresh()
@@ -118,6 +140,8 @@ func _start() -> void:
 		return
 	_save()
 	expedition.start(randi(), _now())
+	arena.result_text = ""
+	arena.present(expedition.battle.allies, expedition.battle.enemies, [])
 	_refresh_inventory()
 	feed.clear()
 	launch.disabled = true
@@ -137,13 +161,16 @@ func _tick() -> void:
 			if repeat.button_pressed:
 				_start()
 		return
-	for event in expedition.tick(_now()):
+	var events := expedition.tick(_now())
+	arena.present(expedition.battle.allies, expedition.battle.enemies, events)
+	for event in events:
 		feed.append_text("%s · %s → %s · %d\n" % [event.source, ACTIONS[event.action], event.target, event.amount])
 	_refresh()
 	if not expedition.active():
 		for choice in choices:
 			choice.disabled = false
 		var won := expedition.battle.result == expedition.Battle.Result.VICTORY
+		arena.result_text = "Vitória · fase %d liberada" % expedition.stage if won else "Derrota · equipe em recuperação"
 		feed.append_text("\n" + ("Vitória. Próxima fase disponível." if won else "Derrota. A equipe está se recuperando."))
 		if not expedition.last_loot.is_empty():
 			feed.append_text("\nRecompensa: " + Gear.describe(expedition.last_loot))
@@ -158,14 +185,14 @@ func _refresh() -> void:
 	launch.disabled = expedition.active() or remaining > 0
 	if remaining > 0:
 		status.text += "  ·  Recuperação %ds" % remaining
-	field.clear()
 	if expedition.battle == null:
-		field.add_text("Escolha a formação e inicie a primeira batalha.")
-		return
-	for unit in expedition.battle.allies:
-		field.add_text("%s · PV %d/%d\n" % [unit.name, unit.hp, unit.max_hp])
-	for unit in expedition.battle.enemies:
-		field.add_text("%s · PV %d/%d\n" % [unit.name, unit.hp, unit.max_hp])
+		var preview: Array[Dictionary] = []
+		for slot in expedition.selected.size():
+			var hero: Dictionary = Heroes.ROSTER[expedition.selected[slot]].duplicate()
+			hero.position = expedition.positions[slot]
+			hero.hp = hero.max_hp
+			preview.append(hero)
+		arena.preview(preview)
 	for index in choices.size():
 		for hero_index in Heroes.ROSTER.size():
 			var hero: Dictionary = Heroes.ROSTER[hero_index]
@@ -214,6 +241,9 @@ func _refresh_inventory() -> void:
 
 func _describe_inventory() -> void:
 	var worn: Dictionary = expedition.equipped[gear_hero.selected].get(gear_slot.selected, {})
+	var hero: Dictionary = Heroes.ROSTER[gear_hero.selected]
+	var level := expedition.level_of(gear_hero.selected)
+	gear_detail.tooltip_text = "%s · nível %d · %d XP\nBase: %d PV, %d dano, %d defesa, %d velocidade" % [hero["class"], level, expedition.xp[gear_hero.selected], hero.max_hp, hero.power, hero.armor, hero.speed]
 	var equipped_label := "Vazio" if worn.is_empty() else Gear.describe(worn)
 	gear_detail.text = "Equipado: %s  |  Bolsa %d/%d" % [equipped_label, expedition.inventory.size(), expedition.INVENTORY_LIMIT]
 	equip_button.disabled = expedition.active() or gear_item.selected < 0
@@ -232,3 +262,16 @@ func _save() -> bool:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_save()
+
+func _set_compact(enabled: bool) -> void:
+	is_compact = enabled
+	details.visible = not enabled
+	offline.visible = not enabled
+	pinned.text = "Topo" if enabled else "Sempre visível"
+	launch.text = "Iniciar" if enabled else "Iniciar expedição"
+	repeat.text = "Auto" if enabled else "Expedição automática"
+	compact.text = "Expandir" if enabled else "Compacto"
+	layout.custom_minimum_size.x = 470 if enabled else 760
+	arena.custom_minimum_size.y = 172 if enabled else 228
+	get_window().min_size = Vector2i(490, 300) if enabled else Vector2i(800, 620)
+	get_window().size = Vector2i(510, 310) if enabled else Vector2i(960, 670)
