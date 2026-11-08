@@ -7,6 +7,8 @@ const REGIONS := ["Estrada de Sal", "Bosque das Cinzas", "Faróis Afogados"]
 const INVENTORY_LIMIT := 100
 const RECOVERY_SECONDS := 10
 
+const PRESTIGE_STAGE := 21
+var prestige := 0
 var stage := 1
 var recovery_until := 0
 var selected: Array[int] = [0, 1, 3]
@@ -31,8 +33,8 @@ func start(seed_value: int, now: int = 0) -> bool:
 		var hero: Dictionary = Heroes.ROSTER[index].duplicate()
 		hero.position = positions[slot]
 		var level := level_of(index)
-		hero.max_hp += 9 * (level - 1)
-		hero.power += 3 * (level - 1)
+		hero.max_hp += 9 * (level - 1) + prestige * 4
+		hero.power += 3 * (level - 1) + prestige
 		hero.armor += level - 1
 		for item in equipped[index].values():
 			var bonuses := Gear.bonus(item)
@@ -56,7 +58,7 @@ func tick(now: int = 0) -> Array[Dictionary]:
 	var events := battle.tick()
 	if battle.result != Battle.Result.ACTIVE:
 		var won := battle.result == Battle.Result.VICTORY
-		var reward := 12 + stage * 3 if won else 5
+		var reward := mini(28, 12 + stage * 3) if won else 5
 		for index in selected:
 			xp[index] += reward
 		if won:
@@ -112,7 +114,7 @@ func unequip(hero: int, slot: int) -> bool:
 	return true
 
 func snapshot() -> Dictionary:
-	return {"stage": stage, "recovery_until": recovery_until, "party": selected.duplicate(), "positions": positions.duplicate(), "xp": xp.duplicate(),
+	return {"stage": stage, "prestige": prestige, "recovery_until": recovery_until, "party": selected.duplicate(), "positions": positions.duplicate(), "xp": xp.duplicate(),
 		"inventory": inventory.duplicate(true), "equipped": equipped.duplicate(true)}
 
 func restore(state: Dictionary) -> bool:
@@ -146,6 +148,10 @@ func restore(state: Dictionary) -> bool:
 	var slots: Variant = state.get("positions", range(state.party.size()))
 	if not slots is Array or not _valid_positions(slots, state.party.size()):
 		return false
+	var rank: Variant = state.get("prestige", 0)
+	if not rank is int or rank < 0 or rank > 10000:
+		return false
+	prestige = rank
 	positions.assign(slots)
 	recovery_until = deadline
 	stage = state.stage
@@ -175,4 +181,18 @@ func _valid_positions(slots: Array, party_size: int) -> bool:
 		if not slot is int or slot <= previous or slot >= 3:
 			return false
 		previous = slot
+	return true
+
+func can_prestige() -> bool:
+	return not active() and stage >= PRESTIGE_STAGE and prestige < 10000
+
+func ascend() -> bool:
+	if not can_prestige():
+		return false
+	prestige += 1
+	stage = 1
+	xp.fill(0)
+	recovery_until = 0
+	battle = null
+	last_loot = {}
 	return true

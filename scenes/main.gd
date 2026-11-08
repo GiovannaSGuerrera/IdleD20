@@ -21,6 +21,7 @@ var pinned := CheckButton.new()
 var is_compact := false
 var feed := RichTextLabel.new()
 var launch := Button.new()
+var ascend_button := Button.new()
 var timer := Timer.new()
 var repeat := CheckButton.new()
 var offline := CheckButton.new()
@@ -108,6 +109,15 @@ func _ready() -> void:
 	open_inventory.button_pressed = true
 	open_inventory.toggled.connect(func(enabled: bool) -> void: inventory.visible = enabled)
 	details.add_child(open_inventory)
+	var confirm := ConfirmationDialog.new()
+	confirm.title = "Prestígio da Vigília"
+	confirm.dialog_text = "Voltar à fase 1 e zerar o XP. A equipe e os itens ficam com você. Cada prestígio concede +4 PV e +1 dano a todos os heróis."
+	add_child(confirm)
+	ascend_button.text = "Prestígio"
+	ascend_button.tooltip_text = "Disponível após vencer a fase 20. Mantém itens e formação."
+	ascend_button.pressed.connect(func() -> void: confirm.popup_centered())
+	confirm.confirmed.connect(_ascend)
+	details.add_child(ascend_button)
 	feed.custom_minimum_size.y = 84
 	feed.scroll_following = true
 	details.add_child(feed)
@@ -164,7 +174,7 @@ func _tick() -> void:
 	var events := expedition.tick(_now())
 	arena.present(expedition.battle.allies, expedition.battle.enemies, events)
 	for event in events:
-		feed.append_text("%s · %s → %s · %d\n" % [event.source, ACTIONS[event.action], event.target, event.amount])
+		feed.append_text("%s · %s → %s · %d\n" % [event.source, event.skill if not event.get("skill", "").is_empty() else ACTIONS[event.action], event.target, event.amount])
 	_refresh()
 	if not expedition.active():
 		for choice in choices:
@@ -179,8 +189,24 @@ func _tick() -> void:
 		_save()
 		_refresh_inventory()
 
+func _ascend() -> void:
+	var previous := expedition.snapshot()
+	if not expedition.ascend():
+		return
+	if not _save():
+		expedition.restore(previous)
+	else:
+		timer.stop()
+		repeat.set_pressed_no_signal(false)
+		feed.clear()
+		feed.add_text("Prestígio concluído. A Vigília retorna à fase 1.")
+	_refresh()
+	_refresh_inventory()
+
 func _refresh() -> void:
+	ascend_button.disabled = not expedition.can_prestige()
 	status.text = "%s  /  Fase %d" % [expedition.region(), expedition.stage]
+	status.text += "  ·  Prestígio %d" % expedition.prestige
 	var remaining := expedition.recovery_remaining(_now())
 	launch.disabled = expedition.active() or remaining > 0
 	if remaining > 0:

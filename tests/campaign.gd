@@ -52,6 +52,16 @@ func _initialize() -> void:
 	check(offline.snapshot() == replay.snapshot(), "offline state deterministic")
 	check(report.wins > 0 and report.wins + report.losses <= Offline.MAX_BATTLES, "offline cap")
 	check(Offline.simulate(offline, 5000, 5000).wins == 0, "no repeated timestamp")
+	var veteran := Expedition.new()
+	check(not veteran.ascend(), "prestige rejects early request")
+	veteran.stage = Expedition.PRESTIGE_STAGE
+	veteran.xp[0] = 50
+	veteran.inventory.append({"family": 0, "rarity": 0, "quality": 2})
+	check(veteran.ascend() and veteran.stage == 1 and veteran.xp[0] == 0, "prestige resets campaign")
+	check(veteran.inventory.size() == 1 and not veteran.ascend(), "retains gear and rejects duplicate prestige")
+	var veteran_loaded := Expedition.new()
+	check(veteran_loaded.restore(veteran.snapshot()) and veteran_loaded.start(1), "prestige reload")
+	check(veteran_loaded.battle.allies[0].max_hp == 92 and veteran_loaded.battle.allies[0].power == 15, "prestige bonus")
 	var file := OS.get_environment("D20_TEST_SAVE")
 	if file.is_empty():
 		push_error("D20_TEST_SAVE required")
