@@ -7,6 +7,7 @@ function Invoke-Godot {
     if ($LASTEXITCODE -ne 0) { throw "Godot exited with code $LASTEXITCODE" }
 }
 Invoke-Godot --editor --import
+Invoke-Godot --script res://tests/combat.gd
 Invoke-Godot --script res://tests/smoke.gd
 if ($Export) {
     $output = Join-Path $project 'build/D20Idle.exe'
