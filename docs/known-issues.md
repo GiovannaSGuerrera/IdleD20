@@ -1,10 +1,7 @@
-# Limitações
+# Limitações do vertical slice
 
-- Build de desenvolvimento com interface de texto. Arte, animação, efeitos e pesquisa visual pendentes.
-- Uma habilidade por papel. Falta o conjunto completo de habilidades, passivas e efeitos.
-- As posições vazias agora são preservadas. Faltam regras adicionais de alcance e proteção.
-- A repetição é opcional e começa desligada a cada abertura. A derrota preserva fase e XP e inicia recuperação de dez segundos. A recuperação usa o relógio do sistema e pode ser afetada por ajustes manuais.
-- Equipamentos têm bônus de atributos. Faltam efeitos especiais, descarte da bolsa, melhorias permanentes e prestígio. O save básico guarda a campanha confirmada e usa backup. Batalhas interrompidas recomeçam e o progresso offline precisa de validação interativa no executável.
-- Faltam modos compacto e expandido, configurações de janela e teste de simulação minimizada.
-- Pixelorama iniciou headless com diagnósticos de shader. A edição gráfica ainda precisa de validação.
-- Pesquisa de avaliações e balanceamento de campanha ainda são preliminares.
+- Arena, sprites e animações provisórios. Néria ainda precisa de novos quadros. Áudio pendente.
+- As 20 habilidades ativas têm efeitos e foram acionadas em simulação. Passivas do escopo mestre seguem pendentes, e a Bênção da Aurora é rara com as prioridades atuais.
+- Progressão das primeiras 60 tentativas está fácil demais para trios. Falta validar campanhas longas, prestígios sucessivos e posições alternativas.
+- Faltam validação de Sempre visível e sessão prolongada com combate ativo nesta versão. O roteiro gráfico integral e o prestígio por clique ainda precisam ser reexecutados na build atual.
+- O save guarda progresso confirmado. Batalhas interrompidas recomeçam.

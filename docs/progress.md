@@ -30,3 +30,7 @@ O offline opt-in e os slots explícitos foram integrados em 5e9ece5 e 5019bac. C
 ## Arena visual
 
 Commit 31e25b5. A arena 2D mostra formação, inimigos, barras, poses, efeitos e resultado a partir do motor. Compacto mantém controles de início, repetição, expansão e topo. A arte é provisória. Próximas tarefas: polir a animação completa de Néria, ampliar kits reais de classe e implementar prestígio após simulações de campanha por formação.
+
+## Vertical slice
+
+Commit de código 62d6036. Vinte habilidades ativas com prioridades situacionais e feedback. Prestígio após vencer a fase 20, com retorno à fase 1 e XP zerado. Mantém itens e formação, e concede +4 PV e +1 dano por nível de prestígio. Simulações e evidências em balance.md e final-validation-report.md. Próximo passo: curva de dificuldade, passivas e validação gráfica prolongada.

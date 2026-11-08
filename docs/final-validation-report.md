@@ -25,3 +25,9 @@ Checkpoint de desenvolvimento. A interface textual e a ausência de pixel art e 
 - No Windows, cliques iniciaram expedição, trocaram Néria por Sira no meio, ativaram modo compacto e equiparam Espada votiva. A reabertura mostrou fase 28 e espada equipada. Na rodada de teste do modo compacto, minimização e restauração mostraram avanço da fase 1 para a 6 e atualização do save. Logs da build visual não apresentaram erros. As capturas estão em builds/validation.
 - A build Windows x64 está em builds/windows/D20IdleGame.exe. SHA-256 64F62B526852CF6BB63DF851C2B44A3D44F53C718B5C8F0C0456167A41FBA8E0.
 - Arte original provisória. Caminhada usa alternância de pose; falta animação final da feiticeira e dos demais. Permanecem abertos os kits completos, prestígio, áudio, medições de CPU/GPU e DPI, teste de sempre visível e validação de distribuição.
+
+## Vertical slice 62d6036
+
+Auditoria em 94b6ee5 confirmou arena e persistência já validadas, com arte provisória e kits incompletos. O motor recebeu 20 habilidades ativas, registradas no log real de simulação. O prestígio exige fase 21 e confirmação. Testes headless cobrem reset, retenção de itens, bloqueio de repetição e restauração do bônus. A regressão de 2.000 batalhas e os testes de campanha e cena passaram. A build Windows atual abriu fora do editor e encerrou sem erros. A abertura independente não valida o roteiro por cliques desta revisão. Métricas curtas em performance-report.md.
+
+Para jogar, abra builds/windows/D20IdleGame.exe, escolha três heróis, inicie a expedição e equipe recompensas no painel expandido. Use Expedição automática para repetir. Após vencer a fase 20, abra Prestígio e leia a confirmação antes de reiniciar. Build de playtest. O aceite integral segue aberto conforme known-issues.md.
