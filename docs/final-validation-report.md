@@ -17,3 +17,11 @@ Abra o executável, escolha até três heróis e inicie uma expedição. Equipe 
 ## Prontidão comercial
 
 Checkpoint de desenvolvimento. A interface textual e a ausência de pixel art e áudio impedem o aceite audiovisual. Faltam kits completos, prestígio, modos de janela, teste interativo completo em Windows, medições minimizadas, simulação de campanha longa por composição e revisão de avisos para distribuição. Não houve teste de DPI ou aprovação artística. Próxima etapa: campanha comparativa e prestígio, em paralelo lógico com a preparação do primeiro herói animado.
+
+## Checkpoint visual 31e25b5
+
+- Baseline 64c25f5 abriu, iniciou expedição por clique e avançou à fase 2. A lista de PV e o inventário ocupavam a maior parte da janela.
+- A arena consome cópias das unidades e os eventos do motor. A regressão verificou correspondência de PV, eventos, resultado e alternância de layout. Os 2.000 confrontos, os testes de campanha e os testes da cena passaram.
+- No Windows, cliques iniciaram expedição, trocaram Néria por Sira no meio, ativaram modo compacto e equiparam Espada votiva. A reabertura mostrou fase 28 e espada equipada. Na rodada de teste do modo compacto, minimização e restauração mostraram avanço da fase 1 para a 6 e atualização do save. Logs da build visual não apresentaram erros. As capturas estão em builds/validation.
+- A build Windows x64 está em builds/windows/D20IdleGame.exe. SHA-256 64F62B526852CF6BB63DF851C2B44A3D44F53C718B5C8F0C0456167A41FBA8E0.
+- Arte original provisória. Caminhada usa alternância de pose; falta animação final da feiticeira e dos demais. Permanecem abertos os kits completos, prestígio, áudio, medições de CPU/GPU e DPI, teste de sempre visível e validação de distribuição.

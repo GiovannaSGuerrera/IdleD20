@@ -14,3 +14,7 @@ O catálogo ativo do Codex contém as dez skills de .agents/skills. Todas foram 
 | pixel-art-pipeline | Disponível. Produção e revisão visual pendentes. |
 | asset-license-audit | Inventário sem mídia de terceiros. Aplicar antes de importar novos recursos. |
 | audio-production | Disponível. Integração de áudio pendente. |
+
+## Ciclo visual
+
+As dez skills passaram novamente no quick_validate.py. Godot e combate orientaram Arena como consumidor de eventos. Pixel art orientou quadros de 40 × 56 com nearest-neighbor e Néria como referência provisória. UX orientou separação dos controles compacto e expandido. Desktop orientou limitação de FPS em segundo plano e teste de minimização. Licenças orientaram o registro de origem. Testes e release produziram regressão headless, execução Win32 e capturas. Progressão e áudio continuam relevantes para etapas posteriores.

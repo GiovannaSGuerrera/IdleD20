@@ -22,3 +22,7 @@ Primeira coleta às 17:56:24 e registro final às 17:57:51 em São Paulo. Interv
 ## Auditoria e recuperação
 
 Baseline b4ed956. Validamos as dez skills e o runner existente, auditamos os módulos, implementamos offline e corrigimos slots vazios. Exportação e smoke Windows validados em 5019bac. Próximo passo registrado em progress.md. Horas efetivas não medidas.
+
+## Ciclo visual
+
+Retomada em 64c25f5. Clique na build anterior avançou à fase 2 e gerou loot. Integração em scenes/arena.gd, scenes/main.gd, assets/provisional, project.godot e tests/smoke.gd. Verificação com scripts/check.ps1 -Export e automação Win32 usando save descartável. Capturas em builds/validation. Commit 31e25b5. Próximo passo em progress.md.

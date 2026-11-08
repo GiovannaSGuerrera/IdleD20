@@ -26,3 +26,7 @@ Inventário com 25 famílias, seis espaços, cinco raridades e restrições de a
 A recuperação de dez segundos após derrota preserva fase e XP e sobrevive à reabertura. A repetição opcional avança após vitória e tenta a mesma fase após recuperação. Desativá-la deixa a batalha atual terminar. Os testes cobrem o limite da recuperação, o save antigo e o controle de repetição. Commit de código 41d39d6.
 
 O offline opt-in e os slots explícitos foram integrados em 5e9ece5 e 5019bac. Consulte final-validation-report.md para os resultados e os critérios ainda abertos.
+
+## Arena visual
+
+Commit 31e25b5. A arena 2D mostra formação, inimigos, barras, poses, efeitos e resultado a partir do motor. Compacto mantém controles de início, repetição, expansão e topo. A arte é provisória. Próximas tarefas: polir a animação completa de Néria, ampliar kits reais de classe e implementar prestígio após simulações de campanha por formação.
