@@ -5,8 +5,10 @@ const Heroes = preload("res://data/heroes.gd")
 const Gear = preload("res://campaign/gear.gd")
 const REGIONS := ["Estrada de Sal", "Bosque das Cinzas", "Faróis Afogados"]
 const INVENTORY_LIMIT := 100
+const RECOVERY_SECONDS := 10
 
 var stage := 1
+var recovery_until := 0
 var selected: Array[int] = [0, 1, 3]
 var xp := [0, 0, 0, 0, 0]
 var inventory: Array = []
@@ -17,9 +19,10 @@ var battle: Battle
 func region() -> String:
 	return REGIONS[((stage - 1) / 5) % REGIONS.size()]
 
-func start(seed_value: int) -> void:
-	if active():
-		return
+func start(seed_value: int, now: int = 0) -> bool:
+	if active() or recovery_remaining(now) > 0:
+		return false
+	recovery_until = 0
 	last_loot = {}
 	var allies: Array[Dictionary] = []
 	for index in selected:
@@ -42,8 +45,9 @@ func start(seed_value: int) -> void:
 		enemies.append({"name": "Espectro da Orla", "role": "flank", "max_hp": 25 + stage * 7,
 			"power": 5 + stage * 2, "armor": stage / 4, "speed": 4})
 	battle = Battle.new(allies, enemies, seed_value)
+	return true
 
-func tick() -> Array[Dictionary]:
+func tick(now: int = 0) -> Array[Dictionary]:
 	if not active():
 		return []
 	var events := battle.tick()
@@ -57,7 +61,12 @@ func tick() -> Array[Dictionary]:
 				last_loot = Gear.roll(battle.rng, stage)
 				inventory.append(last_loot)
 			stage += 1
+		else:
+			recovery_until = now + RECOVERY_SECONDS
 	return events
+
+func recovery_remaining(now: int) -> int:
+	return clampi(recovery_until - now, 0, RECOVERY_SECONDS)
 
 func active() -> bool:
 	return battle != null and battle.result == Battle.Result.ACTIVE
@@ -95,7 +104,7 @@ func unequip(hero: int, slot: int) -> bool:
 	return true
 
 func snapshot() -> Dictionary:
-	return {"stage": stage, "party": selected.duplicate(), "xp": xp.duplicate(),
+	return {"stage": stage, "recovery_until": recovery_until, "party": selected.duplicate(), "xp": xp.duplicate(),
 		"inventory": inventory.duplicate(true), "equipped": equipped.duplicate(true)}
 
 func restore(state: Dictionary) -> bool:
@@ -123,6 +132,10 @@ func restore(state: Dictionary) -> bool:
 			var item: Variant = slots[slot]
 			if not Gear.valid(item) or Gear.slot(item) != slot or not Gear.eligible(item, hero):
 				return false
+	var deadline: Variant = state.get("recovery_until", 0)
+	if not deadline is int or deadline < 0:
+		return false
+	recovery_until = deadline
 	stage = state.stage
 	selected.assign(state.party)
 	xp = state.xp.duplicate()

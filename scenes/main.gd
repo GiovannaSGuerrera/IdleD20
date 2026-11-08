@@ -14,6 +14,7 @@ var field := RichTextLabel.new()
 var feed := RichTextLabel.new()
 var launch := Button.new()
 var timer := Timer.new()
+var repeat := CheckButton.new()
 
 var gear_hero := OptionButton.new()
 var gear_slot := OptionButton.new()
@@ -57,7 +58,14 @@ func _ready() -> void:
 		choice.select(expedition.selected[index] + 1 if index < expedition.selected.size() else 0)
 	launch.text = "Iniciar expedição"
 	launch.pressed.connect(_start)
-	layout.add_child(launch)
+	var actions := HBoxContainer.new()
+	layout.add_child(actions)
+	actions.add_child(launch)
+	repeat.text = "Expedição automática"
+	repeat.toggled.connect(func(enabled: bool) -> void:
+		if enabled and timer.is_stopped():
+			_start())
+	actions.add_child(repeat)
 	field.custom_minimum_size.y = 95
 	feed.custom_minimum_size.y = 122
 	feed.scroll_following = true
@@ -68,19 +76,24 @@ func _ready() -> void:
 	add_child(timer)
 	timer.wait_time = 0.65
 	timer.timeout.connect(_tick)
+	if expedition.recovery_remaining(_now()) > 0:
+		timer.start()
 	_refresh()
 	_refresh_inventory()
 
 func _start() -> void:
+	if expedition.active() or expedition.recovery_remaining(_now()) > 0:
+		return
 	var selected: Array[int] = []
 	for choice in choices:
 		if choice.selected > 0:
 			selected.append(choice.selected - 1)
 	if not expedition.set_party(selected):
+		repeat.set_pressed_no_signal(false)
 		status.text = "Selecione de um a três heróis diferentes."
 		return
 	_save()
-	expedition.start(randi())
+	expedition.start(randi(), _now())
 	_refresh_inventory()
 	feed.clear()
 	launch.disabled = true
@@ -89,17 +102,25 @@ func _start() -> void:
 	_refresh()
 	timer.start()
 
+func _now() -> int:
+	return int(Time.get_unix_time_from_system())
+
 func _tick() -> void:
-	for event in expedition.tick():
+	if not expedition.active():
+		_refresh()
+		if expedition.recovery_remaining(_now()) == 0:
+			timer.stop()
+			if repeat.button_pressed:
+				_start()
+		return
+	for event in expedition.tick(_now()):
 		feed.append_text("%s · %s → %s · %d\n" % [event.source, ACTIONS[event.action], event.target, event.amount])
 	_refresh()
 	if not expedition.active():
-		timer.stop()
-		launch.disabled = false
 		for choice in choices:
 			choice.disabled = false
 		var won := expedition.battle.result == expedition.Battle.Result.VICTORY
-		feed.append_text("\n" + ("Vitória. Próxima fase disponível." if won else "Derrota. A equipe voltou e está pronta para tentar novamente."))
+		feed.append_text("\n" + ("Vitória. Próxima fase disponível." if won else "Derrota. A equipe está se recuperando."))
 		if not expedition.last_loot.is_empty():
 			feed.append_text("\nRecompensa: " + Gear.describe(expedition.last_loot))
 		elif won:
@@ -109,6 +130,10 @@ func _tick() -> void:
 
 func _refresh() -> void:
 	status.text = "%s  /  Fase %d" % [expedition.region(), expedition.stage]
+	var remaining := expedition.recovery_remaining(_now())
+	launch.disabled = expedition.active() or remaining > 0
+	if remaining > 0:
+		status.text += "  ·  Recuperação %ds" % remaining
 	field.clear()
 	if expedition.battle == null:
 		field.add_text("Escolha a formação e inicie a primeira batalha.")

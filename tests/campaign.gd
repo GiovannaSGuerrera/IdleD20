@@ -20,6 +20,21 @@ func _initialize() -> void:
 	run.start(10)
 	check(run.battle.allies[0].power == 17, "bonus applied next battle")
 	check(not run.unequip(0, 0), "gear locked during combat")
+	var fallen := Expedition.new()
+	fallen.start(11, 100)
+	for hero in fallen.battle.allies:
+		hero.hp = 0
+	fallen.tick(100)
+	check(fallen.recovery_remaining(100) == 10, "defeat starts recovery")
+	check(fallen.stage == 1 and fallen.xp[0] == 5, "defeat retains stage and grants XP")
+	var reloaded := Expedition.new()
+	check(reloaded.restore(fallen.snapshot()), "restore pending recovery")
+	check(not reloaded.start(12, 109), "recovery blocks early launch")
+	check(reloaded.start(12, 110), "recovery expires at deadline")
+	var legacy := fallen.snapshot()
+	legacy.erase("recovery_until")
+	var older := Expedition.new()
+	check(older.restore(legacy) and older.recovery_remaining(100) == 0, "old save still loads")
 	var file := OS.get_environment("D20_TEST_SAVE")
 	if file.is_empty():
 		push_error("D20_TEST_SAVE required")

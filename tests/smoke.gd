@@ -40,5 +40,20 @@ func _check() -> void:
 		push_error("Main scene did not reload expedition progress")
 		quit(1)
 		return
-	print("PASS main scene, formation, expedition, equipment UI and reload")
+	restored.repeat.button_pressed = true
+	if not restored.expedition.active():
+		push_error("Automatic expedition did not launch")
+		quit(1)
+		return
+	restored.repeat.button_pressed = false
+	for round_index in 80:
+		restored._tick()
+		if not restored.expedition.active():
+			break
+	restored._tick()
+	if restored.expedition.active():
+		push_error("Disabling repeat failed to stop after the current battle")
+		quit(1)
+		return
+	print("PASS main scene, formation, expedition, equipment UI, reload and repeat")
 	quit()
