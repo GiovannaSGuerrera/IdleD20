@@ -1,6 +1,7 @@
 extends Control
 ## Presentation only. The arena receives snapshots and action events from Expedition.
 
+const NERIA = preload("res://assets/heroes/neria-playtest.png")
 const SHEETS := {
 	"burst": preload("res://assets/provisional/burst.svg"),
 	"guard": preload("res://assets/provisional/guard.svg"),
@@ -17,6 +18,7 @@ var hit_targets := {}
 var effects: Array[Dictionary] = []
 var elapsed := 0.0
 var result_text := ""
+var region_index := 0
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -64,7 +66,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#141b31"))
 	for band in 7:
 		draw_rect(Rect2(0, band * ground / 7.0, size.x, ceilf(ground / 7.0)),
-			Color("#172239").lerp(Color("#574458"), band / 7.0))
+			[Color("#172239"), Color("#132c29"), Color("#152337")][region_index].lerp([Color("#574458"), Color("#42594a"), Color("#47617c")][region_index], band / 7.0))
 	draw_circle(Vector2(size.x * 0.77, 38), 23, Color("#d8b590"))
 	for index in int(size.x / 37) + 1:
 		var x := index * 37.0
@@ -111,10 +113,31 @@ func _draw_actor(unit: Dictionary, foot: Vector2) -> void:
 	var sheet: Texture2D = SHEETS["enemy" if enemy else unit.role]
 	draw_set_transform(foot, 0, Vector2(-1 if enemy else 1, 1))
 	draw_rect(Rect2(-21, -3, 47, 5), Color("#181624"))
-	draw_texture_rect_region(sheet, Rect2(-38, -108, 80, 112), Rect2(frame * 40, 0, 40, 56))
+	if not enemy and unit.role == "burst":
+		_draw_neria(unit, frame)
+	else:
+		draw_texture_rect_region(sheet, Rect2(-38, -108, 80, 112), Rect2(frame * 40, 0, 40, 56))
 	draw_set_transform(Vector2.ZERO)
 	var width := 58.0 * float(unit.hp) / float(unit.max_hp)
 	draw_rect(Rect2(foot.x - 29, foot.y + 7, 58, 5), Color("#181624"))
 	draw_rect(Rect2(foot.x - 29, foot.y + 7, width, 5), Color("#ef8d8f") if enemy else Color("#8adbb6"))
 	draw_string(ThemeDB.fallback_font, foot + Vector2(-32, 25), unit.name.get_slice(" ", 0),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#f1e4d3"))
+
+func _draw_neria(unit: Dictionary, legacy_frame: int) -> void:
+	var row := legacy_frame
+	var column := mini(3, int(elapsed * 30))
+	if unit.hp <= 0:
+		row = 5
+		column = mini(3, int(elapsed * 9))
+	elif result_text.begins_with("Vitória") and elapsed > 0.32:
+		row = 6
+		column = mini(3, int((elapsed - 0.32) * 10))
+	elif effects.is_empty() and elapsed < 0.42:
+		row = 1
+		column = mini(3, int(elapsed * 10))
+	elif row == 0:
+		column = int(elapsed * 5) % 4
+	elif row == 4:
+		column = clampi(int((elapsed - 0.14) * 24), 0, 3)
+	draw_texture_rect_region(NERIA, Rect2(-64, -124, 128, 128), Rect2(column * 128, row * 128, 128, 128))

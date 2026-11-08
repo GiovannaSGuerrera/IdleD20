@@ -204,6 +204,7 @@ func _ascend() -> void:
 	_refresh_inventory()
 
 func _refresh() -> void:
+	arena.region_index = ((expedition.stage - 1) / 5) % Expedition.REGIONS.size()
 	ascend_button.disabled = not expedition.can_prestige()
 	status.text = "%s  /  Fase %d" % [expedition.region(), expedition.stage]
 	status.text += "  ·  Prestígio %d" % expedition.prestige
