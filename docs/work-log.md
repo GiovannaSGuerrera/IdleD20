@@ -9,3 +9,12 @@ Primeira coleta registrada às 17:51:05 e último checkpoint de código às 17:5
 - Integração em campaign/expedition.gd, gear.gd, save_store.gd e scenes/main.gd. tests/campaign.gd cobre loot, equipamento, round-trip e fallback. tests/smoke.gd cobre controles e reabertura. scripts/check.ps1 usa saves descartáveis.
 - pwsh -NoProfile -File scripts/check.ps1 -Export passou. 2.000 confrontos determinísticos, 1.102 vitórias, 898 derrotas, zero falhas. Checks de campanha e cena passaram. build/D20Idle.exe abriu em Compatibility com OpenGL 3.3 na RTX 2080 e saiu com código 0. SHA-256 4E68235547D675A329FFAA0F726E6394E0186F2AB7BBA47164185595303B47F3.
 - Checkpoint de código 10b0ff9. Próxima tarefa é integrar recuperação temporizada e repetição opcional, testando retomada sem duplicar recompensas.
+
+## Continuação de 8 de novembro
+
+Primeira coleta às 17:56:24 e registro final às 17:57:51 em São Paulo. Intervalo observado, sem estimativa de esforço efetivo.
+
+- Retomada em 3eb5bcc e reaproveitamento da auditoria de skills.
+- Alterados campaign/expedition.gd, scenes/main.gd e os testes de campanha e cena. Derrota inicia recuperação persistida e repetição opcional continua quando a equipe está pronta.
+- pwsh -File scripts/check.ps1 -Export passou com 2.000 batalhas e zero falhas. O executável abriu em OpenGL e encerrou com código zero. Validado carregamento de save anterior e desligamento da repetição pelo controle.
+- Commit de código 41d39d6. Próxima tarefa: calcular progresso offline com limites de tempo e simulação, sem duplicar recompensas ao reabrir.
