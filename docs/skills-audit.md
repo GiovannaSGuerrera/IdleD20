@@ -13,7 +13,7 @@ A documentação oficial confirma o formato com name e description e a raiz de p
 
 ## Catálogo local
 
-Todas são originais, revisão inicial versionada com este documento, sob os direitos do projeto sem licença pública concedida. Local .agents/skills/<nome>/SKILL.md. Todas passaram em quick_validate.py. Descoberta estrutural confirmada pelo caminho e metadados. A listagem automática em um novo chat ainda precisa ser observada, pois o catálogo do chat atual veio do início do turno.
+Todas são originais, revisão inicial versionada com este documento, sob os direitos do projeto sem licença pública concedida. Local .agents/skills/<nome>/SKILL.md. Todas passaram em quick_validate.py. Descoberta confirmada com a chamada skills/list do app-server local do Codex 0.167.0-alpha.3.2, com forceReload e cwd J:/D20idlegame. A resposta listou as dez skills no caminho do projeto.
 
 | Skill | Finalidade | Dependência operacional | Risco ou verificação pendente |
 |---|---|---|---|
