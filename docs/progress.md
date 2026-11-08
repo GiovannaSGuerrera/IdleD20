@@ -15,7 +15,7 @@
 
 ## Retomada
 
-Execute `git log -1 --oneline` para o commit atual e `pwsh -File scripts/check.ps1 -Export` para validar e reconstruir. Próxima tarefa: cálculo offline limitado, seguido de modos de janela e validação do primeiro herói animado.
+Execute `git log -1 --oneline` para o commit atual e `pwsh -File scripts/check.ps1 -Export` para validar e reconstruir. Próxima tarefa: simulação de campanha longa por formação e implementação de prestígio.
 
 Consulte [limitações](known-issues.md) para pendências e [auditoria](environment-audit.md) para ferramentas.
 
@@ -24,3 +24,5 @@ Consulte [limitações](known-issues.md) para pendências e [auditoria](environm
 Inventário com 25 famílias, seis espaços, cinco raridades e restrições de armas por classe. Equipar e remover fora do combate. Save local versionado com checksum e fallback. Testes de recompensa única, equipamento, save corrompido, backup e reabertura passaram. Build Windows abriu com OpenGL sem erros no log.
 
 A recuperação de dez segundos após derrota preserva fase e XP e sobrevive à reabertura. A repetição opcional avança após vitória e tenta a mesma fase após recuperação. Desativá-la deixa a batalha atual terminar. Os testes cobrem o limite da recuperação, o save antigo e o controle de repetição. Commit de código 41d39d6.
+
+O offline opt-in e os slots explícitos foram integrados em 5e9ece5 e 5019bac. Consulte final-validation-report.md para os resultados e os critérios ainda abertos.

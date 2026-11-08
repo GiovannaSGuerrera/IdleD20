@@ -18,3 +18,7 @@ Primeira coleta às 17:56:24 e registro final às 17:57:51 em São Paulo. Interv
 - Alterados campaign/expedition.gd, scenes/main.gd e os testes de campanha e cena. Derrota inicia recuperação persistida e repetição opcional continua quando a equipe está pronta.
 - pwsh -File scripts/check.ps1 -Export passou com 2.000 batalhas e zero falhas. O executável abriu em OpenGL e encerrou com código zero. Validado carregamento de save anterior e desligamento da repetição pelo controle.
 - Commit de código 41d39d6. Próxima tarefa: calcular progresso offline com limites de tempo e simulação, sem duplicar recompensas ao reabrir.
+
+## Auditoria e recuperação
+
+Baseline b4ed956. Validamos as dez skills e o runner existente, auditamos os módulos, implementamos offline e corrigimos slots vazios. Exportação e smoke Windows validados em 5019bac. Próximo passo registrado em progress.md. Horas efetivas não medidas.
