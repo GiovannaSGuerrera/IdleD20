@@ -6,6 +6,7 @@ from PIL import Image
 parser = argparse.ArgumentParser()
 parser.add_argument("source")
 parser.add_argument("output")
+parser.add_argument("--enemies", action="store_true")
 args = parser.parse_args()
 
 source = Image.open(args.source).convert("RGBA")
@@ -24,7 +25,7 @@ def cuts(projection, cells):
     return result + [length]
 
 
-rows = cuts([sum(mask.crop((0, y, source.width, y + 1)).get_flattened_data()) for y in range(source.height)], 7)
+rows = cuts([sum(mask.crop((0, y, source.width, y + 1)).get_flattened_data()) for y in range(source.height)], 5 if args.enemies else 7)
 frames = []
 for top, bottom in zip(rows, rows[1:]):
     row_mask = mask.crop((0, top, source.width, bottom))
@@ -40,8 +41,13 @@ for top, bottom in zip(rows, rows[1:]):
 idle_height = sorted(frame.height for frame in frames[:4])[2]
 scale = min(90 / idle_height, 126 / max(frame.width for frame in frames),
             123 / max(frame.height for frame in frames))
-atlas = Image.new("RGBA", (512, 896))
+atlas = Image.new("RGBA", (512, (len(rows) - 1) * 128))
 for index, frame in enumerate(frames):
+    if args.enemies:
+        row_frames = frames[index // 4 * 4:index // 4 * 4 + 4]
+        target = [86, 96, 96, 78, 112][index // 4]
+        scale = min(target / row_frames[0].height, 126 / max(f.width for f in row_frames),
+                    123 / max(f.height for f in row_frames))
     frame = frame.resize((max(1, round(frame.width * scale)), max(1, round(frame.height * scale))),
                          Image.Resampling.NEAREST)
     col, row = index % 4, index // 4

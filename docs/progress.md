@@ -46,3 +46,7 @@ Commit de código 62d6036. Vinte habilidades ativas com prioridades situacionais
 ## Expansão do elenco
 
 32e7a76 integrou as folhas de Aurel, Téo, Ione e Sira ao mesmo controlador de Néria, além de cinco silhuetas inimigas. Capturas em builds/validation mostram duas formações no compacto e no expandido. Próximo passo: revisão quadro a quadro e animação própria dos inimigos.
+
+## Playtest audiovisual
+
+Cinco inimigos com quatro poses específicas, feedback de escudo/crítico, efeitos e ambiência sintetizados, volume persistido e confirmação de prestígio localizada. Cancelar, confirmar e reabrir após prestígio foram verificados no Windows com save descartável. Próximos passos: refinamento das passivas especializadas, revisão de áudio por escuta e estabilidade prolongada.

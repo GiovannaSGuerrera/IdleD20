@@ -7,3 +7,5 @@ As seis folhas SVG em assets/provisional foram desenhadas para o projeto e raste
 A folha assets/heroes/neria-playtest.png foi criada para o projeto com ImageGen, sem imagens de referência externas. O script scripts/prepare-neria.py recorta e normaliza a folha com Pillow. Nenhuma imagem do Pinterest foi usada. A folha é uma versão de playtest.
 
 As quatro novas folhas em assets/heroes e os cinco sprites em assets/enemies foram produzidos com ImageGen a partir de descrições originais, sem referências visuais externas. As folhas de heróis foram normalizadas com scripts/prepare-hero-atlas.py e Pillow. Arte de playtest.
+
+A folha enemies/animated-playtest.png foi gerada com ImageGen a partir de descrições originais e normalizada com a opção --enemies. Sons são sintetizados por scenes/game_audio.gd com osciladores e envelopes, sem amostras externas.

@@ -1,5 +1,6 @@
 extends CenterContainer
 
+const GameAudio = preload("res://scenes/game_audio.gd")
 const Arena = preload("res://scenes/arena.gd")
 const Expedition = preload("res://campaign/expedition.gd")
 const Heroes = preload("res://data/heroes.gd")
@@ -13,6 +14,7 @@ var expedition := Expedition.new()
 var choices: Array[OptionButton] = []
 var status := Label.new()
 var arena := Arena.new()
+var sound := GameAudio.new()
 var layout := VBoxContainer.new()
 var details := VBoxContainer.new()
 var inventory := VBoxContainer.new()
@@ -111,18 +113,39 @@ func _ready() -> void:
 	details.add_child(open_inventory)
 	var confirm := ConfirmationDialog.new()
 	confirm.title = "Prestígio da Vigília"
-	confirm.dialog_text = "Voltar à fase 1 e zerar o XP. A equipe e os itens ficam com você. Cada prestígio concede +4 PV e +1 dano a todos os heróis."
+	confirm.ok_button_text = "Recomeçar"
+	confirm.cancel_button_text = "Cancelar"
+	confirm.dialog_text = "Voltar à fase 1 e zerar o XP.
+A equipe e os itens ficam com você.
+Cada prestígio concede +4 PV e +1 dano a todos os heróis."
 	add_child(confirm)
 	ascend_button.text = "Prestígio"
 	ascend_button.tooltip_text = "Disponível após vencer a fase 20. Mantém itens e formação."
 	ascend_button.pressed.connect(func() -> void: confirm.popup_centered())
 	confirm.confirmed.connect(_ascend)
 	details.add_child(ascend_button)
-	feed.custom_minimum_size.y = 84
+	feed.custom_minimum_size.y = 62
 	feed.scroll_following = true
 	details.add_child(feed)
 	details.add_child(save_notice)
 	details.add_child(inventory)
+	var volume_row := HBoxContainer.new()
+	inventory.add_child(volume_row)
+	var volume_label := Label.new()
+	volume_label.text = "Volume geral"
+	volume_row.add_child(volume_label)
+	var volume := HSlider.new()
+	volume.max_value = 1.0
+	volume.step = 0.05
+	var saved_volume: Variant = saved.get("volume", 0.55)
+	volume.value = clampf(float(saved_volume), 0.0, 1.0) if saved_volume is float else 0.55
+	sound.set_level(volume.value)
+	add_child(sound)
+	volume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	volume_row.add_child(volume)
+	volume.value_changed.connect(func(value: float) -> void:
+		sound.set_level(value)
+		_save())
 	_build_inventory(inventory)
 	add_child(timer)
 	timer.wait_time = 0.65
@@ -172,6 +195,7 @@ func _tick() -> void:
 				_start()
 		return
 	var events := expedition.tick(_now())
+	sound.battle_round(events)
 	arena.present(expedition.battle.allies, expedition.battle.enemies, events)
 	for event in events:
 		feed.append_text("%s · %s → %s · %d\n" % [event.source, event.skill if not event.get("skill", "").is_empty() else ACTIONS[event.action], event.target, event.amount])
@@ -180,6 +204,7 @@ func _tick() -> void:
 		for choice in choices:
 			choice.disabled = false
 		var won := expedition.battle.result == expedition.Battle.Result.VICTORY
+		sound.cue("victory" if won else "defeat")
 		arena.result_text = "Vitória · fase %d liberada" % expedition.stage if won else ("Derrota · limite de rodadas" if expedition.battle.round_number >= expedition.Battle.ROUND_LIMIT and expedition.battle.allies.any(func(unit: Dictionary) -> bool: return unit.hp > 0) else "Derrota · equipe abatida")
 		feed.append_text("\n" + ("Vitória. Próxima fase disponível." if won else "Derrota. A equipe está se recuperando."))
 		if not expedition.last_loot.is_empty():
@@ -247,10 +272,12 @@ func _build_inventory(layout: VBoxContainer) -> void:
 	gear_item.item_selected.connect(func(_index: int) -> void: _describe_inventory())
 	equip_button.pressed.connect(func() -> void:
 		if gear_item.selected >= 0 and expedition.equip(gear_hero.selected, gear_item.get_selected_id()):
+			sound.cue("ui")
 			_save()
 			_refresh_inventory())
 	remove_button.pressed.connect(func() -> void:
 		if expedition.unequip(gear_hero.selected, gear_slot.selected):
+			sound.cue("ui")
 			_save()
 			_refresh_inventory())
 
@@ -280,6 +307,7 @@ func _describe_inventory() -> void:
 
 func _save() -> bool:
 	var snapshot := expedition.snapshot()
+	snapshot.volume = sound.level
 	snapshot.saved_at = maxi(last_saved_at, _now())
 	snapshot.offline_enabled = offline.button_pressed
 	var error := SaveStore.write(save_path, snapshot)

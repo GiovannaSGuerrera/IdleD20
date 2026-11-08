@@ -9,3 +9,5 @@ Néria é a referência técnica de playtest. A inspeção dos 28 limites alfa c
 - Não usar efeitos para esconder a silhueta. Dano e morte devem preservar o contato com o piso. Manter o último quadro da morte até a próxima batalha e o da vitória até a próxima expedição.
 
 A validação geométrica confirmou 140 células ocupadas, todas com piso y=124. Alturas de idle de Aurel 88–90, Ione 87–91, Néria 90, Sira 87–91 e Téo 88–91 px. Essa checagem mede limites alfa; ajustes finos de mãos, armas, volumes e posição lateral ainda exigem revisão manual.
+
+Revisão visual dos 140 quadros em folhas de contato com linha do piso: equipamento e silhuetas se mantêm reconhecíveis; há variações menores de cabelo, arma e contorno que ainda pedem retoque. A folha inimiga usa cinco linhas por quatro poses. Espera, ataque, recuo e queda são poses próprias, com a mesma origem do piso. As capturas Windows confirmam escala em combate, mas não cobrem todas as transições.

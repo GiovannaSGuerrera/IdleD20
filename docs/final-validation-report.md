@@ -43,3 +43,7 @@ Auditoria retomou d189823. Exportação passou nos testes de cena e campanha e e
 ## Expansão do elenco 32e7a76
 
 Exportação Windows validada com regressão de 2.000 confrontos e testes de campanha, formação, persistência de equipamento e estado da animação de morte. Duas formações de teste na fase 20 foram carregadas de saves descartáveis. A expedição e a troca para compacto foram acionadas por clique no executável. Capturas mostram os cinco heróis entre os dois grupos e o encontro com chefe, emboscador e suporte. Ambas as execuções encerraram sem erros no log. Equipar, salvar e reabrir foram testados no runner de cena. As capturas não comprovam todas as transições ou todos os arquétipos inimigos. As folhas permanecem arte de playtest.
+
+## Playtest audiovisual
+
+A build abriu fora da Godot e executou duas formações na fase 20. Capturas do combate expandido e compacto em builds/validation. Passaram 2.000 confrontos, campanha, equipamento/save e teste da cena. Prestígio: com save descartável na fase 21, abri o diálogo, cancelei e confirmei na tentativa seguinte. Reabri na fase 1, prestígio 1, XP zero, formação e espada equipadas preservadas. Capturas prestigio-cancelado.png, prestigio-confirmado.png e prestigio-reaberto.png. Medição de combate ativo em performance-report.md. O volume e os sons executaram sem erro de script; escuta e mix ainda precisam de revisão humana. A build não constitui aceite comercial.

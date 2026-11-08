@@ -10,3 +10,5 @@
 Néria agora tem uma folha nova de playtest. Ainda falta revisar visualmente cada transição, fazer os outros quatro heróis e inimigos no mesmo padrão e produzir áudio e UI final. O modo compacto e a flag de topo foram verificados nesta revisão. A confirmação, o cancelamento e a reabertura após prestígio ainda exigem um roteiro gráfico completo.
 
 A arena agora tem cinco folhas de heróis e cinco silhuetas inimigas. Inimigos ainda usam pose única com deslocamento de ataque, recuo e queda simplificada. As folhas de heróis são de playtest e exigem limpeza manual de contornos e revisão visual de todas as transições. Áudio e acabamento integral da interface seguem pendentes.
+
+Atualização audiovisual: inimigos já possuem quatro poses originais, sem ciclos multiquadro de espera/ataque por arquétipo. Os sons são de playtest, com volume geral e sem mix separado por categoria. Falta revisão auditiva e dos estados de animação em tempo real. O prestígio gráfico foi verificado com fixture que já havia alcançado o limiar. Passivas especializadas e revisão integral da UI permanecem abertas.

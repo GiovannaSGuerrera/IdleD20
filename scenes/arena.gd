@@ -8,13 +8,7 @@ const HERO_ATLASES := {
 	"heal": preload("res://assets/heroes/ione-playtest.png"),
 	"flank": preload("res://assets/heroes/sira-playtest.png"),
 }
-const ENEMY_ART := {
-	"common": preload("res://assets/enemies/common.png"),
-	"armored": preload("res://assets/enemies/armored.png"),
-	"support": preload("res://assets/enemies/support.png"),
-	"ambush": preload("res://assets/enemies/ambush.png"),
-	"boss": preload("res://assets/enemies/boss.png"),
-}
+const ENEMY_ATLAS = preload("res://assets/enemies/animated-playtest.png")
 const FRAME_SIZE := 128
 enum Pose { IDLE, WALK, ATTACK, SKILL, HIT, DEATH, VICTORY }
 const EFFECTS := {"burst": Color("#df9cff"), "guard": Color("#ffd688"),
@@ -109,11 +103,20 @@ func _draw() -> void:
 			var impact: Vector2 = spots[event.target] - Vector2(0, 53)
 			var label_index: int = labels_by_target.get(event.target, 0)
 			labels_by_target[event.target] = label_index + 1
-			var tint: Color = EFFECTS.get(event.action, Color("#fff2d2"))
+			var critical: bool = event.get("roll", 0) == 20 and event.amount > 0
+			var shield: bool = event.action == "guard" and not event.has("roll")
+			var tint: Color = Color("#ffcc65") if critical else EFFECTS.get(event.action, Color("#fff2d2"))
+			var amount_label := str(event.amount)
+			if critical:
+				amount_label = "CRIT " + amount_label
+			elif shield:
+				amount_label = "Escudo " + amount_label
+			elif event.action == "heal":
+				amount_label = "+" + amount_label
 			if event.action != "attack":
 				draw_arc(impact, 8 + elapsed * 35, 0, TAU, 12, tint, 2)
 			draw_string(ThemeDB.fallback_font, impact + Vector2(10, -elapsed * 45 - label_index * 13),
-				"+%d" % event.amount if event.action == "heal" else str(event.amount),
+				amount_label,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 16, tint)
 	if not result_text.is_empty():
 		draw_rect(Rect2(0, 8, size.x, 25), Color("#151624da"))
@@ -171,18 +174,20 @@ func _draw_hero(unit: Dictionary) -> void:
 		Rect2(column * FRAME_SIZE, pose * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE))
 
 func _draw_enemy(unit: Dictionary, frame: int) -> void:
-	var kind := "common"
+	var row := 0
 	match unit.role:
-		"guard": kind = "boss"
-		"heal": kind = "support"
-		"flank": kind = "ambush"
+		"guard": row = 4
+		"heal": row = 2
+		"flank": row = 3
 		_:
 			if unit.armor >= 8:
-				kind = "armored"
-	var sprite: Texture2D = ENEMY_ART[kind]
-	var fallen: bool = unit.hp <= 0
-	var pose_offset := 7 if frame in [2, 3] else -3 if frame == 4 else 0
-	var width := sprite.get_width()
-	var height := sprite.get_height()
-	draw_texture_rect(sprite, Rect2(-width / 2.0 - pose_offset, -height * (0.36 if fallen else 1.0),
-		width, height * (0.36 if fallen else 1.0)), false, Color("#6e647b") if fallen else Color.WHITE)
+				row = 1
+	var pose := 0
+	if unit.hp <= 0:
+		pose = 2 if float(death_ages.get(unit.name, 0.0)) < 0.12 else 3
+	elif frame in [2, 3]:
+		pose = 1
+	elif frame == 4:
+		pose = 2
+	draw_texture_rect_region(ENEMY_ATLAS, Rect2(-64, -124, FRAME_SIZE, FRAME_SIZE),
+		Rect2(pose * FRAME_SIZE, row * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE))
