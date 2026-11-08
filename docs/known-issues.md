@@ -1,7 +1,8 @@
-# Limitações do vertical slice
+# Limitações da consolidação
 
-- Arena, sprites e animações provisórios. Néria ainda precisa de novos quadros. Áudio pendente.
-- As 20 habilidades ativas têm efeitos e foram acionadas em simulação. Passivas do escopo mestre seguem pendentes, e a Bênção da Aurora é rara com as prioridades atuais.
-- Progressão das primeiras 60 tentativas está fácil demais para trios. Falta validar campanhas longas, prestígios sucessivos e posições alternativas.
-- Faltam validação de Sempre visível e sessão prolongada com combate ativo nesta versão. O roteiro gráfico integral e o prestígio por clique ainda precisam ser reexecutados na build atual.
+- Arte e animação provisórias. Néria ainda precisa de quadros novos. Áudio pendente.
+- As passivas desta etapa são bônus fixos. Os efeitos especializados sugeridos pelos nomes do prompt mestre ainda não estão modelados.
+- Bênção da Aurora continua rara. Curva tardia e formações alternativas precisam de amostras mais longas.
+- O prestígio foi testado no motor. Falta confirmar e cancelar por clique e reabrir após o reset na build.
+- Falta repetir compacto e Sempre visível e medir CPU, memória e GPU durante sessão prolongada. A medição atual de combate ativo cobre expandido e minimizado.
 - O save guarda progresso confirmado. Batalhas interrompidas recomeçam.

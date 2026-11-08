@@ -34,3 +34,7 @@ Commit 31e25b5. A arena 2D mostra formação, inimigos, barras, poses, efeitos e
 ## Vertical slice
 
 Commit de código 62d6036. Vinte habilidades ativas com prioridades situacionais e feedback. Prestígio após vencer a fase 20, com retorno à fase 1 e XP zerado. Mantém itens e formação, e concede +4 PV e +1 dano por nível de prestígio. Simulações e evidências em balance.md e final-validation-report.md. Próximo passo: curva de dificuldade, passivas e validação gráfica prolongada.
+
+## Consolidação de gameplay
+
+3f15c96 adicionou passivas determinísticas, emboscadores, suporte para chefes e feedback de derrota. As dez passivas são pares de bônus aplicados só à cópia de batalha. Paladino +10 PV/+3 defesa, feiticeira +3 dano/+1 velocidade, ladina +2 dano/+2 velocidade, clériga +8 PV/+2 poder de cura e ataque, patrulheiro +2 dano/+2 defesa. Próxima etapa: arte de Néria e roteiro gráfico do prestígio.
