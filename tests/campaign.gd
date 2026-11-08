@@ -61,7 +61,18 @@ func _initialize() -> void:
 	check(veteran.inventory.size() == 1 and not veteran.ascend(), "retains gear and rejects duplicate prestige")
 	var veteran_loaded := Expedition.new()
 	check(veteran_loaded.restore(veteran.snapshot()) and veteran_loaded.start(1), "prestige reload")
-	check(veteran_loaded.battle.allies[0].max_hp == 92 and veteran_loaded.battle.allies[0].power == 15, "prestige bonus")
+	check(veteran_loaded.battle.allies[0].max_hp == 102 and veteran_loaded.battle.allies[0].power == 15, "prestige bonus")
+	var base := Expedition.Heroes.ROSTER
+	var expected := [{"max_hp": 10, "armor": 3}, {"power": 3, "speed": 1},
+		{"power": 2, "speed": 2}, {"max_hp": 8, "power": 2}, {"power": 2, "armor": 2}]
+	for index in base.size():
+		var hero: Dictionary = base[index].duplicate()
+		for seed_value in [42, 43]:
+			var battle := Expedition.Battle.new([hero], [], seed_value)
+			for stat in expected[index]:
+				check(battle.allies[0][stat] == base[index][stat] + expected[index][stat],
+					"passive %s %s applied once" % [hero.name, stat])
+		check(hero == base[index], "passives leave source intact")
 	var file := OS.get_environment("D20_TEST_SAVE")
 	if file.is_empty():
 		push_error("D20_TEST_SAVE required")

@@ -56,8 +56,8 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _foot(unit: Dictionary) -> Vector2:
-	var x := 0.70 + 0.15 * float(unit.position) if unit.get("enemy", false) else 0.42 - 0.135 * float(unit.position)
-	return Vector2(roundf(size.x * x), size.y - 35 - unit.position * 5)
+	var x := 0.59 + 0.105 * float(unit.position) if unit.get("enemy", false) else 0.42 - 0.135 * float(unit.position)
+	return Vector2(roundf(size.x * x), size.y - 35 - unit.position * 6)
 
 func _draw() -> void:
 	var ground := size.y - 42

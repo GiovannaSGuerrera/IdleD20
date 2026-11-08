@@ -49,6 +49,13 @@ func start(seed_value: int, now: int = 0) -> bool:
 	if stage % 3 == 0:
 		enemies.append({"name": "Espectro da Orla", "role": "flank", "max_hp": 25 + stage * 7,
 			"power": 5 + stage * 2, "armor": stage / 4, "speed": 4})
+	if stage >= 8 and stage % 4 == 0:
+		enemies.append({"name": "Batedor da Névoa", "role": "flank", "ambush": true,
+			"max_hp": 26 + stage * 6, "power": 8 + stage * 2, "armor": stage / 5, "speed": 6})
+	if stage >= 10 and boss:
+		enemy.armor += stage / 2
+		enemies.append({"name": "Vigia da Maré", "role": "heal", "ambush": true,
+			"max_hp": 35 + stage * 9, "power": 8 + stage * 2, "armor": stage / 4, "speed": 4})
 	battle = Battle.new(allies, enemies, seed_value)
 	return true
 

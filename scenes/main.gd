@@ -180,7 +180,7 @@ func _tick() -> void:
 		for choice in choices:
 			choice.disabled = false
 		var won := expedition.battle.result == expedition.Battle.Result.VICTORY
-		arena.result_text = "Vitória · fase %d liberada" % expedition.stage if won else "Derrota · equipe em recuperação"
+		arena.result_text = "Vitória · fase %d liberada" % expedition.stage if won else ("Derrota · limite de rodadas" if expedition.battle.round_number >= expedition.Battle.ROUND_LIMIT and expedition.battle.allies.any(func(unit: Dictionary) -> bool: return unit.hp > 0) else "Derrota · equipe abatida")
 		feed.append_text("\n" + ("Vitória. Próxima fase disponível." if won else "Derrota. A equipe está se recuperando."))
 		if not expedition.last_loot.is_empty():
 			feed.append_text("\nRecompensa: " + Gear.describe(expedition.last_loot))
@@ -207,6 +207,8 @@ func _refresh() -> void:
 	ascend_button.disabled = not expedition.can_prestige()
 	status.text = "%s  /  Fase %d" % [expedition.region(), expedition.stage]
 	status.text += "  ·  Prestígio %d" % expedition.prestige
+	if expedition.stage % 5 == 0:
+		status.text += " · Chefe"
 	var remaining := expedition.recovery_remaining(_now())
 	launch.disabled = expedition.active() or remaining > 0
 	if remaining > 0:

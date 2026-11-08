@@ -2,6 +2,7 @@ extends RefCounted
 ## A round advances once per tick. Events are plain data for any presentation.
 
 enum Result { ACTIVE, VICTORY, DEFEAT }
+const Passives = preload("res://combat/passives.gd")
 const ROUND_LIMIT := 80
 var allies: Array[Dictionary] = []
 var enemies: Array[Dictionary] = []
@@ -18,6 +19,7 @@ func _prepare(team: Array) -> Array[Dictionary]:
 	var units: Array[Dictionary] = []
 	for index in team.size():
 		var unit: Dictionary = team[index].duplicate(true)
+		Passives.apply(unit)
 		unit.merge({"hp": unit.max_hp, "position": unit.get("position", index), "shield": 0,
 			"cooldown": 0}, true)
 		units.append(unit)
@@ -33,8 +35,11 @@ func tick() -> Array[Dictionary]:
 	if result != Result.ACTIVE:
 		return events
 	round_number += 1
+	var ambushers := enemies.filter(func(unit: Dictionary) -> bool: return unit.get("ambush", false))
+	var defenders := enemies.filter(func(unit: Dictionary) -> bool: return not unit.get("ambush", false))
+	_turn(ambushers, allies, events)
 	_turn(allies, enemies, events)
-	_turn(enemies, allies, events)
+	_turn(defenders, allies, events)
 	if _living(enemies).is_empty():
 		result = Result.VICTORY
 	elif _living(allies).is_empty() or round_number >= ROUND_LIMIT:
