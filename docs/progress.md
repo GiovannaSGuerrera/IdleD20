@@ -38,3 +38,7 @@ Commit de código 62d6036. Vinte habilidades ativas com prioridades situacionais
 ## Consolidação de gameplay
 
 3f15c96 adicionou passivas determinísticas, emboscadores, suporte para chefes e feedback de derrota. As dez passivas são pares de bônus aplicados só à cópia de batalha. Paladino +10 PV/+3 defesa, feiticeira +3 dano/+1 velocidade, ladina +2 dano/+2 velocidade, clériga +8 PV/+2 poder de cura e ataque, patrulheiro +2 dano/+2 defesa. Próxima etapa: arte de Néria e roteiro gráfico do prestígio.
+
+## Polimento de Néria
+
+1631c1f integrou a folha original de sete estados e paletas por região. Build exportada e validada com captura em combate. Compacto e retorno confirmados por dimensões Win32. Sempre visível confirmado pela flag WS_EX_TOPMOST após clique. Próximos passos: padronizar os demais heróis e finalizar o fluxo gráfico de prestígio.

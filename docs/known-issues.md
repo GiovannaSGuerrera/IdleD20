@@ -6,3 +6,5 @@
 - O prestígio foi testado no motor. Falta confirmar e cancelar por clique e reabrir após o reset na build.
 - Falta repetir compacto e Sempre visível e medir CPU, memória e GPU durante sessão prolongada. A medição atual de combate ativo cobre expandido e minimizado.
 - O save guarda progresso confirmado. Batalhas interrompidas recomeçam.
+
+Néria agora tem uma folha nova de playtest. Ainda falta revisar visualmente cada transição, fazer os outros quatro heróis e inimigos no mesmo padrão e produzir áudio e UI final. O modo compacto e a flag de topo foram verificados nesta revisão. A confirmação, o cancelamento e a reabertura após prestígio ainda exigem um roteiro gráfico completo.
