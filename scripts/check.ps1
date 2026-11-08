@@ -20,7 +20,7 @@ try {
     }
 }
 if ($Export) {
-    $output = Join-Path $project 'build/D20Idle.exe'
+    $output = Join-Path $project 'builds/windows/D20IdleGame.exe'
     New-Item -Force -ItemType Directory (Split-Path $output) | Out-Null
     Invoke-Godot --export-release 'Windows Desktop' $output
     if (!(Test-Path -LiteralPath $output)) { throw "Missing Windows executable" }

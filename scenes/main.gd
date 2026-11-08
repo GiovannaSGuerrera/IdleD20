@@ -3,6 +3,7 @@ extends CenterContainer
 const Expedition = preload("res://campaign/expedition.gd")
 const Heroes = preload("res://data/heroes.gd")
 const Gear = preload("res://campaign/gear.gd")
+const Offline = preload("res://campaign/offline.gd")
 const SaveStore = preload("res://campaign/save_store.gd")
 const ACTIONS := {"attack": "Ataque", "guard": "Juramento do Guardião", "heal": "Prece Vital",
 	"burst": "Lança Arcana", "flank": "Lâmina Oculta", "pierce": "Disparo Perfurante"}
@@ -15,6 +16,8 @@ var feed := RichTextLabel.new()
 var launch := Button.new()
 var timer := Timer.new()
 var repeat := CheckButton.new()
+var offline := CheckButton.new()
+var last_saved_at := 0
 
 var gear_hero := OptionButton.new()
 var gear_slot := OptionButton.new()
@@ -29,9 +32,24 @@ func _ready() -> void:
 	var test_path := OS.get_environment("D20_SMOKE_SAVE")
 	if not test_path.is_empty():
 		save_path = test_path
-	if not expedition.restore(SaveStore.read(save_path)):
-		if expedition.restore(SaveStore.read(save_path + ".bak")):
+	var saved := SaveStore.read(save_path)
+	if not expedition.restore(saved):
+		saved = SaveStore.read(save_path + ".bak")
+		if expedition.restore(saved):
 			save_notice.text = "Campanha recuperada do backup."
+		else:
+			saved = {}
+	var stamp: Variant = saved.get("saved_at")
+	if stamp is int and stamp > 0:
+		last_saved_at = stamp
+	offline.set_pressed_no_signal(saved.get("offline_enabled") == true)
+	if offline.button_pressed and _now() > last_saved_at:
+		var before := expedition.snapshot()
+		var summary := Offline.simulate(expedition, last_saved_at, _now())
+		if _save():
+			save_notice.text = "Offline: %d vitórias, %d derrotas, %d itens." % [summary.wins, summary.losses, summary.items]
+		else:
+			expedition.restore(before)
 	var layout := VBoxContainer.new()
 	layout.custom_minimum_size.x = 680
 	layout.add_theme_constant_override("separation", 12)
@@ -66,6 +84,9 @@ func _ready() -> void:
 		if enabled and timer.is_stopped():
 			_start())
 	actions.add_child(repeat)
+	offline.text = "Progresso offline"
+	offline.toggled.connect(func(_enabled: bool) -> void: _save())
+	actions.add_child(offline)
 	field.custom_minimum_size.y = 95
 	feed.custom_minimum_size.y = 122
 	feed.scroll_following = true
@@ -195,6 +216,16 @@ func _describe_inventory() -> void:
 	equip_button.disabled = expedition.active() or gear_item.selected < 0
 	remove_button.disabled = expedition.active() or worn.is_empty() or expedition.inventory.size() >= expedition.INVENTORY_LIMIT
 
-func _save() -> void:
-	var error := SaveStore.write(save_path, expedition.snapshot())
+func _save() -> bool:
+	var snapshot := expedition.snapshot()
+	snapshot.saved_at = maxi(last_saved_at, _now())
+	snapshot.offline_enabled = offline.button_pressed
+	var error := SaveStore.write(save_path, snapshot)
+	if error == OK:
+		last_saved_at = snapshot.saved_at
 	save_notice.text = "Progresso salvo" if error == OK else "Falha ao salvar (%s)" % error_string(error)
+	return error == OK
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save()

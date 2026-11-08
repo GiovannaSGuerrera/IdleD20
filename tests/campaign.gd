@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Expedition = preload("res://campaign/expedition.gd")
+const Offline = preload("res://campaign/offline.gd")
 const SaveStore = preload("res://campaign/save_store.gd")
 var failures := 0
 
@@ -35,6 +36,17 @@ func _initialize() -> void:
 	legacy.erase("recovery_until")
 	var older := Expedition.new()
 	check(older.restore(legacy) and older.recovery_remaining(100) == 0, "old save still loads")
+	var offline := Expedition.new()
+	var untouched := offline.snapshot()
+	check(Offline.simulate(offline, 100, 99).wins == 0, "clock rollback")
+	check(Offline.simulate(offline, 100, 101).wins == 0, "partial battle not credited")
+	check(offline.snapshot() == untouched, "no partial reward")
+	var replay := Expedition.new()
+	var report := Offline.simulate(offline, 100, 5000)
+	check(report == Offline.simulate(replay, 100, 5000), "offline deterministic")
+	check(offline.snapshot() == replay.snapshot(), "offline state deterministic")
+	check(report.wins > 0 and report.wins + report.losses <= Offline.MAX_BATTLES, "offline cap")
+	check(Offline.simulate(offline, 5000, 5000).wins == 0, "no repeated timestamp")
 	var file := OS.get_environment("D20_TEST_SAVE")
 	if file.is_empty():
 		push_error("D20_TEST_SAVE required")
