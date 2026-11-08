@@ -15,6 +15,8 @@ var streams := {}
 var players: Array[AudioStreamPlayer] = []
 var ambience := AudioStreamPlayer.new()
 var level := 0.55
+var effects_level := 0.8
+var ambience_level := 0.5
 
 func _ready() -> void:
 	for cue in CUES:
@@ -31,15 +33,18 @@ func _ready() -> void:
 
 func set_level(value: float) -> void:
 	level = clampf(value, 0.0, 1.0)
-	ambience.volume_db = linear_to_db(maxf(level * 0.12, 0.00001))
+	ambience.volume_db = linear_to_db(maxf(level * ambience_level * 0.12, 0.00001))
+
+func _process(_delta: float) -> void:
+	ambience.stream_paused = level <= 0.0 or ambience_level <= 0.0 or get_window().mode == Window.MODE_MINIMIZED
 
 func cue(key: String) -> void:
-	if level <= 0.0 or get_window().mode == Window.MODE_MINIMIZED:
+	if level <= 0.0 or effects_level <= 0.0 or get_window().mode == Window.MODE_MINIMIZED:
 		return
 	for player in players:
 		if not player.playing:
 			player.stream = streams[key]
-			player.volume_db = linear_to_db(level)
+			player.volume_db = linear_to_db(level * effects_level * (0.65 if key == "hit" else 1.0))
 			player.play()
 			return
 

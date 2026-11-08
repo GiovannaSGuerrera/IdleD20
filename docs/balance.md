@@ -22,3 +22,7 @@ O motor anterior dava o primeiro ataque a todos os aliados. A vantagem numérica
 | 51–60 | 669 | 638 | 31 | 3,91 |
 
 Aurel/Néria/Téo teve 591 vitórias em 600. Néria/Sira/Ione teve 523, apesar dos 113.943 PV restaurados, o maior total observado. Dano agregado por papel: paladino 680.529, feiticeira 1.052.334, ladina 1.122.528, clériga 473.909, patrulheiro 1.091.724. Distribuição de itens do comum ao lendário: 3.372, 1.502, 498, 201 e 62. Todas as 20 ativas apareceram. Bênção da Aurora apareceu cinco vezes. A amostra tardia tem viés de sobrevivência: menos campanhas chegam às últimas faixas no mesmo orçamento de tentativas.
+
+## Alpha com passivas condicionais
+
+O runner de 6.000 batalhas registrou 5.827 vitórias e 173 derrotas, contra 365 na revisão anterior. Por faixa, derrotas: 1–10: 2/1002; 11–20: 47/1047; 21–30: 16/1016; 31–40: 46/1046; 41–50: 19/1019; 51–60: 43/870. Os três ciclos de prestígio chegaram à fase 21 em 21, 20 e 20 tentativas. A nova curva merece confirmação no playtest humano; nenhuma alteração adicional de dificuldade nesta rodada.

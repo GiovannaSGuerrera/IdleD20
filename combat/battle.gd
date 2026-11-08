@@ -19,7 +19,7 @@ func _prepare(team: Array) -> Array[Dictionary]:
 	var units: Array[Dictionary] = []
 	for index in team.size():
 		var unit: Dictionary = team[index].duplicate(true)
-		Passives.apply(unit)
+
 		unit.merge({"hp": unit.max_hp, "position": unit.get("position", index), "shield": 0,
 			"cooldown": 0}, true)
 		units.append(unit)
@@ -62,7 +62,7 @@ func _turn(team: Array[Dictionary], opposition: Array[Dictionary], events: Array
 		if hero and actor.cooldown == 0 and _support(actor, wounded, team, events):
 			continue
 		if actor.cooldown == 0 and actor.role == "heal" and wounded.hp * 2 <= wounded.max_hp:
-			var amount := mini(actor.power * 2, wounded.max_hp - wounded.hp)
+			var amount := Passives.healing(actor, wounded, actor.power * 2)
 			wounded.hp += amount
 			actor.cooldown = 3
 			events.append({"action": "heal", "skill": "Prece Vital", "source": actor.name, "target": wounded.name, "amount": amount})
@@ -74,7 +74,7 @@ func _turn(team: Array[Dictionary], opposition: Array[Dictionary], events: Array
 		if actor.cooldown == 0:
 			match actor.role:
 				"guard":
-					actor.shield = actor.power
+					actor.shield = Passives.shield(actor, actor, actor.power)
 					action = "guard"
 				"burst", "flank", "pierce":
 					power += maxi(1, power / 2)
@@ -134,10 +134,11 @@ func _strike(actor: Dictionary, target: Dictionary, power: int, action: String, 
 	if action == "pierce":
 		armor /= 2
 	var roll := rng.randi_range(1, 20)
-	var raw := damage(power, armor, roll)
+	var raw := Passives.outgoing(actor, target, action, roll, damage(power, armor, roll))
 	if raw > 0 and skill not in ["Marca da Caçada", "Corte Venenoso"] and target.get("exposed", 0) > 0:
 		raw += target.exposed
 		target.exposed = 0
+	raw = Passives.incoming(target, raw)
 	var absorbed := mini(raw, target.shield)
 	target.shield -= absorbed
 	var dealt := mini(target.hp, raw - absorbed)
@@ -190,8 +191,10 @@ func _support(actor: Dictionary, wounded: Dictionary, team: Array[Dictionary], e
 	if skill.is_empty():
 		return false
 	if action == "heal":
+		amount = Passives.healing(actor, target, amount)
 		target.hp += amount
 	else:
+		amount = Passives.shield(actor, target, amount)
 		target.shield = amount
 	actor.cooldown = 3
 	events.append({"action": action, "skill": skill, "source": actor.name, "target": target.name, "amount": amount})

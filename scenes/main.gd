@@ -130,22 +130,17 @@ Cada prestígio concede +4 PV e +1 dano a todos os heróis."
 	details.add_child(save_notice)
 	details.add_child(inventory)
 	var volume_row := HBoxContainer.new()
+	volume_row.add_theme_constant_override("separation", 12)
 	inventory.add_child(volume_row)
-	var volume_label := Label.new()
-	volume_label.text = "Volume geral"
-	volume_row.add_child(volume_label)
-	var volume := HSlider.new()
-	volume.max_value = 1.0
-	volume.step = 0.05
-	var saved_volume: Variant = saved.get("volume", 0.55)
-	volume.value = clampf(float(saved_volume), 0.0, 1.0) if saved_volume is float else 0.55
-	sound.set_level(volume.value)
+	sound.effects_level = _saved_gain(saved, "effects_volume", 0.8)
+	sound.ambience_level = _saved_gain(saved, "ambience_volume", 0.5)
+	sound.set_level(_saved_gain(saved, "volume", 0.55))
 	add_child(sound)
-	volume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	volume_row.add_child(volume)
-	volume.value_changed.connect(func(value: float) -> void:
-		sound.set_level(value)
-		_save())
+	_add_gain(volume_row, "Volume", sound.level, func(value: float) -> void: sound.set_level(value))
+	_add_gain(volume_row, "Efeitos", sound.effects_level, func(value: float) -> void: sound.effects_level = value)
+	_add_gain(volume_row, "Ambiência", sound.ambience_level, func(value: float) -> void:
+		sound.ambience_level = value
+		sound.set_level(sound.level))
 	_build_inventory(inventory)
 	add_child(timer)
 	timer.wait_time = 0.65
@@ -252,6 +247,25 @@ func _refresh() -> void:
 			var hero: Dictionary = Heroes.ROSTER[hero_index]
 			choices[index].set_item_text(hero_index + 1, "%s · Nv. %d" % [hero.name, expedition.level_of(hero_index)])
 
+func _saved_gain(saved: Dictionary, key: String, fallback: float) -> float:
+	var value: Variant = saved.get(key, fallback)
+	return clampf(value, 0.0, 1.0) if value is float else fallback
+
+func _add_gain(row: HBoxContainer, label_text: String, initial: float, apply: Callable) -> void:
+	var label := Label.new()
+	label.text = label_text
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.value = initial
+	slider.tooltip_text = label_text
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(slider)
+	slider.value_changed.connect(func(value: float) -> void:
+		apply.call(value)
+		_save())
+
 func _build_inventory(layout: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	layout.add_child(row)
@@ -308,6 +322,8 @@ func _describe_inventory() -> void:
 func _save() -> bool:
 	var snapshot := expedition.snapshot()
 	snapshot.volume = sound.level
+	snapshot.effects_volume = sound.effects_level
+	snapshot.ambience_volume = sound.ambience_level
 	snapshot.saved_at = maxi(last_saved_at, _now())
 	snapshot.offline_enabled = offline.button_pressed
 	var error := SaveStore.write(save_path, snapshot)

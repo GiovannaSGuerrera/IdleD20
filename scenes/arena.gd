@@ -157,15 +157,15 @@ func _draw_hero(unit: Dictionary) -> void:
 	if unit.hp <= 0:
 		pose = Pose.DEATH
 		column = mini(3, int(float(death_ages.get(unit.name, 0.0)) * 10))
-	elif result_text.begins_with("Vitória") and elapsed >= 0.36:
+	elif result_text.begins_with("Vitória") and elapsed >= 0.42:
 		pose = Pose.VICTORY
-		column = mini(3, int((elapsed - 0.36) * 10))
-	elif elapsed < 0.20 and motions.has(unit.name):
+		column = mini(3, int((elapsed - 0.42) * 10))
+	elif elapsed < 0.24 and motions.has(unit.name):
 		pose = motions[unit.name]
-		column = mini(3, int(elapsed * 20))
-	elif elapsed < 0.36 and elapsed >= 0.20 and hit_targets.has(unit.name):
+		column = mini(3, int(elapsed * 17))
+	elif elapsed < 0.42 and elapsed >= 0.24 and hit_targets.has(unit.name):
 		pose = Pose.HIT
-		column = mini(3, int((elapsed - 0.20) * 25))
+		column = mini(3, int((elapsed - 0.24) * 23))
 	elif entering and elapsed < 0.42:
 		pose = Pose.WALK
 		column = mini(3, int(elapsed * 10))

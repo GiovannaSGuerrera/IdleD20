@@ -50,3 +50,7 @@ Commit de código 62d6036. Vinte habilidades ativas com prioridades situacionais
 ## Playtest audiovisual
 
 Cinco inimigos com quatro poses específicas, feedback de escudo/crítico, efeitos e ambiência sintetizados, volume persistido e confirmação de prestígio localizada. Cancelar, confirmar e reabrir após prestígio foram verificados no Windows com save descartável. Próximos passos: refinamento das passivas especializadas, revisão de áudio por escuta e estabilidade prolongada.
+
+## Alpha interno
+
+Baseline d5951e0 auditado. Dez passivas condicionais substituem os bônus de ficha, sem mudar o formato do save. Controles separados de volume, efeitos e ambiência, com pausa de ambiência ao minimizar. Ajustado tempo de ataque, habilidade e recuperação visual. Roteiro humano em COMO_TESTAR_ALPHA.md.
