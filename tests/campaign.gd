@@ -21,6 +21,11 @@ func _initialize() -> void:
 	run.start(10)
 	check(run.battle.allies[0].power == 17, "bonus applied next battle")
 	check(not run.unequip(0, 0), "gear locked during combat")
+	var rear := Expedition.new()
+	var single: Array[int] = [0]
+	var rear_slot: Array[int] = [2]
+	check(rear.set_party(single, rear_slot) and rear.start(1), "rear slot accepts a lone hero")
+	check(rear.battle.allies[0].position == 2, "rear hero retains position")
 	var fallen := Expedition.new()
 	fallen.start(11, 100)
 	for hero in fallen.battle.allies:

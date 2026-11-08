@@ -18,7 +18,7 @@ func _prepare(team: Array) -> Array[Dictionary]:
 	var units: Array[Dictionary] = []
 	for index in team.size():
 		var unit: Dictionary = team[index].duplicate(true)
-		unit.merge({"hp": unit.max_hp, "position": index, "shield": 0,
+		unit.merge({"hp": unit.max_hp, "position": unit.get("position", index), "shield": 0,
 			"cooldown": 0}, true)
 		units.append(unit)
 	return units

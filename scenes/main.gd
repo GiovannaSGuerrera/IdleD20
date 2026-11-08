@@ -73,7 +73,8 @@ func _ready() -> void:
 		for hero in Heroes.ROSTER:
 			choice.add_item(hero.name + " · " + hero.class)
 			choice.set_item_tooltip(choice.item_count - 1, hero.story)
-		choice.select(expedition.selected[index] + 1 if index < expedition.selected.size() else 0)
+		var member := expedition.positions.find(index)
+		choice.select(expedition.selected[member] + 1 if member >= 0 else 0)
 	launch.text = "Iniciar expedição"
 	launch.pressed.connect(_start)
 	var actions := HBoxContainer.new()
@@ -106,10 +107,12 @@ func _start() -> void:
 	if expedition.active() or expedition.recovery_remaining(_now()) > 0:
 		return
 	var selected: Array[int] = []
-	for choice in choices:
-		if choice.selected > 0:
-			selected.append(choice.selected - 1)
-	if not expedition.set_party(selected):
+	var positions: Array[int] = []
+	for index in choices.size():
+		if choices[index].selected > 0:
+			selected.append(choices[index].selected - 1)
+			positions.append(index)
+	if not expedition.set_party(selected, positions):
 		repeat.set_pressed_no_signal(false)
 		status.text = "Selecione de um a três heróis diferentes."
 		return

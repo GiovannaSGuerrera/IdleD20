@@ -10,6 +10,7 @@ const RECOVERY_SECONDS := 10
 var stage := 1
 var recovery_until := 0
 var selected: Array[int] = [0, 1, 3]
+var positions: Array[int] = [0, 1, 2]
 var xp := [0, 0, 0, 0, 0]
 var inventory: Array = []
 var equipped := [{}, {}, {}, {}, {}]
@@ -25,8 +26,10 @@ func start(seed_value: int, now: int = 0) -> bool:
 	recovery_until = 0
 	last_loot = {}
 	var allies: Array[Dictionary] = []
-	for index in selected:
+	for slot in selected.size():
+		var index := selected[slot]
 		var hero: Dictionary = Heroes.ROSTER[index].duplicate()
+		hero.position = positions[slot]
 		var level := level_of(index)
 		hero.max_hp += 9 * (level - 1)
 		hero.power += 3 * (level - 1)
@@ -74,10 +77,15 @@ func active() -> bool:
 func level_of(index: int) -> int:
 	return 1 + xp[index] / 35
 
-func set_party(party: Array[int]) -> bool:
+func set_party(party: Array[int], slots: Array[int] = []) -> bool:
 	if active() or not _valid_party(party):
 		return false
+	if slots.is_empty():
+		slots.assign(range(party.size()))
+	if not _valid_positions(slots, party.size()):
+		return false
 	selected = party.duplicate()
+	positions = slots.duplicate()
 	return true
 
 func equip(hero: int, index: int) -> bool:
@@ -104,7 +112,7 @@ func unequip(hero: int, slot: int) -> bool:
 	return true
 
 func snapshot() -> Dictionary:
-	return {"stage": stage, "recovery_until": recovery_until, "party": selected.duplicate(), "xp": xp.duplicate(),
+	return {"stage": stage, "recovery_until": recovery_until, "party": selected.duplicate(), "positions": positions.duplicate(), "xp": xp.duplicate(),
 		"inventory": inventory.duplicate(true), "equipped": equipped.duplicate(true)}
 
 func restore(state: Dictionary) -> bool:
@@ -135,6 +143,10 @@ func restore(state: Dictionary) -> bool:
 	var deadline: Variant = state.get("recovery_until", 0)
 	if not deadline is int or deadline < 0:
 		return false
+	var slots: Variant = state.get("positions", range(state.party.size()))
+	if not slots is Array or not _valid_positions(slots, state.party.size()):
+		return false
+	positions.assign(slots)
 	recovery_until = deadline
 	stage = state.stage
 	selected.assign(state.party)
@@ -153,4 +165,14 @@ func _valid_party(party: Array) -> bool:
 		if not index is int or index < 0 or index >= Heroes.ROSTER.size() or seen.has(index):
 			return false
 		seen[index] = true
+	return true
+
+func _valid_positions(slots: Array, party_size: int) -> bool:
+	if slots.size() != party_size:
+		return false
+	var previous := -1
+	for slot in slots:
+		if not slot is int or slot <= previous or slot >= 3:
+			return false
+		previous = slot
 	return true
