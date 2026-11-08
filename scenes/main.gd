@@ -2,6 +2,8 @@ extends CenterContainer
 
 const Expedition = preload("res://campaign/expedition.gd")
 const Heroes = preload("res://data/heroes.gd")
+const Gear = preload("res://campaign/gear.gd")
+const SaveStore = preload("res://campaign/save_store.gd")
 const ACTIONS := {"attack": "Ataque", "guard": "Juramento do Guardião", "heal": "Prece Vital",
 	"burst": "Lança Arcana", "flank": "Lâmina Oculta", "pierce": "Disparo Perfurante"}
 
@@ -13,7 +15,22 @@ var feed := RichTextLabel.new()
 var launch := Button.new()
 var timer := Timer.new()
 
+var gear_hero := OptionButton.new()
+var gear_slot := OptionButton.new()
+var gear_item := OptionButton.new()
+var gear_detail := Label.new()
+var equip_button := Button.new()
+var remove_button := Button.new()
+var save_notice := Label.new()
+var save_path := "user://expedition.json"
+
 func _ready() -> void:
+	var test_path := OS.get_environment("D20_SMOKE_SAVE")
+	if not test_path.is_empty():
+		save_path = test_path
+	if not expedition.restore(SaveStore.read(save_path)):
+		if expedition.restore(SaveStore.read(save_path + ".bak")):
+			save_notice.text = "Campanha recuperada do backup."
 	var layout := VBoxContainer.new()
 	layout.custom_minimum_size.x = 680
 	layout.add_theme_constant_override("separation", 12)
@@ -37,19 +54,22 @@ func _ready() -> void:
 		for hero in Heroes.ROSTER:
 			choice.add_item(hero.name + " · " + hero.class)
 			choice.set_item_tooltip(choice.item_count - 1, hero.story)
-		choice.select(expedition.selected[index] + 1)
+		choice.select(expedition.selected[index] + 1 if index < expedition.selected.size() else 0)
 	launch.text = "Iniciar expedição"
 	launch.pressed.connect(_start)
 	layout.add_child(launch)
 	field.custom_minimum_size.y = 95
-	feed.custom_minimum_size.y = 160
+	feed.custom_minimum_size.y = 122
 	feed.scroll_following = true
 	layout.add_child(field)
 	layout.add_child(feed)
+	layout.add_child(save_notice)
+	_build_inventory(layout)
 	add_child(timer)
 	timer.wait_time = 0.65
 	timer.timeout.connect(_tick)
 	_refresh()
+	_refresh_inventory()
 
 func _start() -> void:
 	var selected: Array[int] = []
@@ -59,7 +79,9 @@ func _start() -> void:
 	if not expedition.set_party(selected):
 		status.text = "Selecione de um a três heróis diferentes."
 		return
+	_save()
 	expedition.start(randi())
+	_refresh_inventory()
 	feed.clear()
 	launch.disabled = true
 	for choice in choices:
@@ -78,6 +100,12 @@ func _tick() -> void:
 			choice.disabled = false
 		var won := expedition.battle.result == expedition.Battle.Result.VICTORY
 		feed.append_text("\n" + ("Vitória. Próxima fase disponível." if won else "Derrota. A equipe voltou e está pronta para tentar novamente."))
+		if not expedition.last_loot.is_empty():
+			feed.append_text("\nRecompensa: " + Gear.describe(expedition.last_loot))
+		elif won:
+			feed.append_text("\nInventário cheio.")
+		_save()
+		_refresh_inventory()
 
 func _refresh() -> void:
 	status.text = "%s  /  Fase %d" % [expedition.region(), expedition.stage]
@@ -93,3 +121,55 @@ func _refresh() -> void:
 		for hero_index in Heroes.ROSTER.size():
 			var hero: Dictionary = Heroes.ROSTER[hero_index]
 			choices[index].set_item_text(hero_index + 1, "%s · Nv. %d" % [hero.name, expedition.level_of(hero_index)])
+
+func _build_inventory(layout: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	layout.add_child(row)
+	for hero in Heroes.ROSTER:
+		gear_hero.add_item(hero.name)
+	for slot_name in Gear.SLOTS:
+		gear_slot.add_item(slot_name)
+	equip_button.text = "Equipar"
+	remove_button.text = "Remover"
+	for control in [gear_hero, gear_slot, gear_item, equip_button, remove_button]:
+		row.add_child(control)
+	gear_item.fit_to_longest_item = false
+	gear_item.custom_minimum_size.x = 180
+	gear_item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.add_child(gear_detail)
+	gear_hero.item_selected.connect(func(_index: int) -> void: _refresh_inventory())
+	gear_slot.item_selected.connect(func(_index: int) -> void: _refresh_inventory())
+	gear_item.item_selected.connect(func(_index: int) -> void: _describe_inventory())
+	equip_button.pressed.connect(func() -> void:
+		if gear_item.selected >= 0 and expedition.equip(gear_hero.selected, gear_item.get_selected_id()):
+			_save()
+			_refresh_inventory())
+	remove_button.pressed.connect(func() -> void:
+		if expedition.unequip(gear_hero.selected, gear_slot.selected):
+			_save()
+			_refresh_inventory())
+
+func _refresh_inventory() -> void:
+	gear_item.clear()
+	for index in expedition.inventory.size():
+		var item: Dictionary = expedition.inventory[index]
+		if Gear.slot(item) == gear_slot.selected and Gear.eligible(item, gear_hero.selected):
+			gear_item.add_item(Gear.describe(item), index)
+	if gear_item.item_count == 0:
+		gear_item.add_item("Sem item compatível", 0)
+		gear_item.set_item_disabled(0, true)
+		gear_item.select(-1)
+	else:
+		gear_item.select(0)
+	_describe_inventory()
+
+func _describe_inventory() -> void:
+	var worn: Dictionary = expedition.equipped[gear_hero.selected].get(gear_slot.selected, {})
+	var equipped_label := "Vazio" if worn.is_empty() else Gear.describe(worn)
+	gear_detail.text = "Equipado: %s  |  Bolsa %d/%d" % [equipped_label, expedition.inventory.size(), expedition.INVENTORY_LIMIT]
+	equip_button.disabled = expedition.active() or gear_item.selected < 0
+	remove_button.disabled = expedition.active() or worn.is_empty() or expedition.inventory.size() >= expedition.INVENTORY_LIMIT
+
+func _save() -> void:
+	var error := SaveStore.write(save_path, expedition.snapshot())
+	save_notice.text = "Progresso salvo" if error == OK else "Falha ao salvar (%s)" % error_string(error)

@@ -14,6 +14,13 @@ func _check() -> void:
 		push_error("Missing formation controls")
 		quit(1)
 		return
+	view.expedition.inventory.append({"family": 0, "rarity": 0, "quality": 3})
+	view._refresh_inventory()
+	view.equip_button.pressed.emit()
+	if not view.expedition.equipped[0].has(0):
+		push_error("Inventory UI did not equip the selected item")
+		quit(1)
+		return
 	view.launch.pressed.emit()
 	if not view.expedition.active() or not view.launch.disabled:
 		push_error("Expedition did not start through the main scene")
@@ -27,5 +34,11 @@ func _check() -> void:
 		push_error("Expedition did not resolve and reward the party")
 		quit(1)
 		return
-	print("PASS main scene, formation, expedition and XP")
+	var restored := scene.instantiate()
+	root.add_child(restored)
+	if restored.expedition.snapshot() != view.expedition.snapshot():
+		push_error("Main scene did not reload expedition progress")
+		quit(1)
+		return
+	print("PASS main scene, formation, expedition, equipment UI and reload")
 	quit()

@@ -2,12 +2,16 @@ extends RefCounted
 
 const Battle = preload("res://combat/battle.gd")
 const Heroes = preload("res://data/heroes.gd")
+const Gear = preload("res://campaign/gear.gd")
 const REGIONS := ["Estrada de Sal", "Bosque das Cinzas", "Faróis Afogados"]
+const INVENTORY_LIMIT := 100
 
 var stage := 1
 var selected: Array[int] = [0, 1, 3]
 var xp := [0, 0, 0, 0, 0]
-var attempts := 0
+var inventory: Array = []
+var equipped := [{}, {}, {}, {}, {}]
+var last_loot := {}
 var battle: Battle
 
 func region() -> String:
@@ -16,7 +20,7 @@ func region() -> String:
 func start(seed_value: int) -> void:
 	if active():
 		return
-	attempts += 1
+	last_loot = {}
 	var allies: Array[Dictionary] = []
 	for index in selected:
 		var hero: Dictionary = Heroes.ROSTER[index].duplicate()
@@ -24,6 +28,10 @@ func start(seed_value: int) -> void:
 		hero.max_hp += 9 * (level - 1)
 		hero.power += 3 * (level - 1)
 		hero.armor += level - 1
+		for item in equipped[index].values():
+			var bonuses := Gear.bonus(item)
+			for stat in bonuses:
+				hero[stat] += bonuses[stat]
 		allies.append(hero)
 	var boss := stage % 5 == 0
 	var enemy := {"name": "Sentinela do Eclipse" if boss else "Errante de Sal",
@@ -45,6 +53,9 @@ func tick() -> Array[Dictionary]:
 		for index in selected:
 			xp[index] += reward
 		if won:
+			if inventory.size() < INVENTORY_LIMIT:
+				last_loot = Gear.roll(battle.rng, stage)
+				inventory.append(last_loot)
 			stage += 1
 	return events
 
@@ -55,12 +66,78 @@ func level_of(index: int) -> int:
 	return 1 + xp[index] / 35
 
 func set_party(party: Array[int]) -> bool:
-	if active() or party.is_empty() or party.size() > 3:
+	if active() or not _valid_party(party):
+		return false
+	selected = party.duplicate()
+	return true
+
+func equip(hero: int, index: int) -> bool:
+	if active() or hero < 0 or hero >= equipped.size() or index < 0 or index >= inventory.size():
+		return false
+	var item: Dictionary = inventory[index]
+	if not Gear.eligible(item, hero):
+		return false
+	var slot := Gear.slot(item)
+	var previous: Dictionary = equipped[hero].get(slot, {})
+	inventory.remove_at(index)
+	if not previous.is_empty():
+		inventory.append(previous)
+	equipped[hero][slot] = item
+	return true
+
+func unequip(hero: int, slot: int) -> bool:
+	if active() or hero < 0 or hero >= equipped.size() or inventory.size() >= INVENTORY_LIMIT:
+		return false
+	if not equipped[hero].has(slot):
+		return false
+	inventory.append(equipped[hero][slot])
+	equipped[hero].erase(slot)
+	return true
+
+func snapshot() -> Dictionary:
+	return {"stage": stage, "party": selected.duplicate(), "xp": xp.duplicate(),
+		"inventory": inventory.duplicate(true), "equipped": equipped.duplicate(true)}
+
+func restore(state: Dictionary) -> bool:
+	if active() or not state.get("stage") is int or state.stage < 1:
+		return false
+	if not state.get("party") is Array or not _valid_party(state.party):
+		return false
+	if not state.get("xp") is Array or state.xp.size() != Heroes.ROSTER.size():
+		return false
+	if not state.get("inventory") is Array or state.inventory.size() > INVENTORY_LIMIT:
+		return false
+	if not state.get("equipped") is Array or state.equipped.size() != Heroes.ROSTER.size():
+		return false
+	for experience in state.xp:
+		if not experience is int or experience < 0:
+			return false
+	for item in state.inventory:
+		if not Gear.valid(item):
+			return false
+	for hero in state.equipped.size():
+		var slots: Variant = state.equipped[hero]
+		if not slots is Dictionary:
+			return false
+		for slot in slots:
+			var item: Variant = slots[slot]
+			if not Gear.valid(item) or Gear.slot(item) != slot or not Gear.eligible(item, hero):
+				return false
+	stage = state.stage
+	selected.assign(state.party)
+	xp = state.xp.duplicate()
+	inventory = state.inventory.duplicate(true)
+	equipped = state.equipped.duplicate(true)
+	battle = null
+	last_loot = {}
+	return true
+
+func _valid_party(party: Array) -> bool:
+	if party.is_empty() or party.size() > 3:
 		return false
 	var seen := {}
 	for index in party:
-		if index < 0 or index >= Heroes.ROSTER.size() or seen.has(index):
+		if not index is int or index < 0 or index >= Heroes.ROSTER.size() or seen.has(index):
 			return false
 		seen[index] = true
-	selected = party.duplicate()
 	return true
