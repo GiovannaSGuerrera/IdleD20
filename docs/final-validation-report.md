@@ -39,3 +39,7 @@ Build exportada e executada fora do editor. Testes headless de campanha, interfa
 ## Revisão 1631c1f
 
 Auditoria retomou d189823. Exportação passou nos testes de cena e campanha e em 2.000 confrontos. Executável independente iniciou expedição por clique, exibiu Néria em combate e fechou sem erros no log desse teste. Capturas reais em builds/validation/neria-expanded.png e neria-combat.png. Teste separado verificou Sempre visível pela flag nativa e largura 960 → 510 → 960. O clique no botão de prestígio foi tentado, mas o resultado do diálogo e a persistência do reset não foram verificados. Sessão prolongada e áudio pendentes. Os três ciclos anteriores de 21, 20 e 20 tentativas são compatíveis com um requisito de vinte vitórias e poucas derrotas no trio padrão. Mantida a fórmula enquanto faltam amostras com loot equipado e outros trios.
+
+## Expansão do elenco 32e7a76
+
+Exportação Windows validada com regressão de 2.000 confrontos e testes de campanha, formação, persistência de equipamento e estado da animação de morte. Duas formações de teste na fase 20 foram carregadas de saves descartáveis. A expedição e a troca para compacto foram acionadas por clique no executável. Capturas mostram os cinco heróis entre os dois grupos e o encontro com chefe, emboscador e suporte. Ambas as execuções encerraram sem erros no log. Equipar, salvar e reabrir foram testados no runner de cena. As capturas não comprovam todas as transições ou todos os arquétipos inimigos. As folhas permanecem arte de playtest.

@@ -42,3 +42,7 @@ Commit de código 62d6036. Vinte habilidades ativas com prioridades situacionais
 ## Polimento de Néria
 
 1631c1f integrou a folha original de sete estados e paletas por região. Build exportada e validada com captura em combate. Compacto e retorno confirmados por dimensões Win32. Sempre visível confirmado pela flag WS_EX_TOPMOST após clique. Próximos passos: padronizar os demais heróis e finalizar o fluxo gráfico de prestígio.
+
+## Expansão do elenco
+
+32e7a76 integrou as folhas de Aurel, Téo, Ione e Sira ao mesmo controlador de Néria, além de cinco silhuetas inimigas. Capturas em builds/validation mostram duas formações no compacto e no expandido. Próximo passo: revisão quadro a quadro e animação própria dos inimigos.
