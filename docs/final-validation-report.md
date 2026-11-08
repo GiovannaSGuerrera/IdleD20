@@ -47,3 +47,9 @@ Exportação Windows validada com regressão de 2.000 confrontos e testes de cam
 ## Playtest audiovisual
 
 A build abriu fora da Godot e executou duas formações na fase 20. Capturas do combate expandido e compacto em builds/validation. Passaram 2.000 confrontos, campanha, equipamento/save e teste da cena. Prestígio: com save descartável na fase 21, abri o diálogo, cancelei e confirmei na tentativa seguinte. Reabri na fase 1, prestígio 1, XP zero, formação e espada equipadas preservadas. Capturas prestigio-cancelado.png, prestigio-confirmado.png e prestigio-reaberto.png. Medição de combate ativo em performance-report.md. O volume e os sons executaram sem erro de script; escuta e mix ainda precisam de revisão humana. A build não constitui aceite comercial.
+
+## Alpha interno 81a1455
+
+Exportação Windows aprovada. Testes de campanha e cena e regressão de 2.000 batalhas passaram. Dez passivas condicionais cobertas por testes direcionados. A simulação de 6.000 batalhas e três ciclos de prestígio está registrada em balance.md. A build iniciou fora do editor, rodou após prestígio e persistiu fase, equipamento e XP. A primeira sessão de estabilidade encerrou durante a amostra compacta. Consulte performance-report.md. Escuta humana, revisão integral da interface e de cada transição na arena permanecem abertas. SHA-256 2751D13C2189FF7344B27BE4225D067B1C30C0944CC90FAA048CD086D843422B.
+
+No segundo ensaio Windows, passaram os três estados de janela durante 75 s de combate automático. A campanha persistiu até a fase 25. O primeiro encerramento permanece sem causa identificada. As amostras não validam sessões de horas.

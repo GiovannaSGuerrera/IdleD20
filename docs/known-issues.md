@@ -14,3 +14,5 @@
 ## Desejáveis
 
 - Retoques de contorno e iluminação, interface final, música e embalagem de distribuição.
+
+- Investigação prioritária: encerramento durante a primeira sessão compacta do alpha, sem erro no log. O save permaneceu legível.
