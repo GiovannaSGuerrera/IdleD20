@@ -73,7 +73,7 @@ func _process(delta: float) -> void:
 
 func _foot(unit: Dictionary) -> Vector2:
 	var x := 0.59 + 0.105 * float(unit.position) if unit.get("enemy", false) else 0.42 - 0.135 * float(unit.position)
-	return Vector2(roundf(size.x * x), size.y - 35 - unit.position * 6)
+	return Vector2(roundf(size.x * x), size.y - (26 if size.y < 120 else 35) - unit.position * (3 if size.y < 120 else 6))
 
 func _draw() -> void:
 	if not overlay:
@@ -92,6 +92,8 @@ func _draw() -> void:
 		draw_rect(Rect2(0, ground + 5, size.x, 37), Color("#2c2838"))
 		for index in int(size.x / 15) + 1:
 			draw_rect(Rect2(index * 15, ground + 9 + index * 7 % 23, 8, 2), Color("#45394a"))
+	if overlay:
+		draw_rect(Rect2(size.x * 0.10, size.y - 35, size.x * 0.80, 2), Color("#94734d65"))
 	var spots := {}
 	for unit in actors:
 		var foot := _foot(unit)
@@ -138,7 +140,7 @@ func _draw_actor(unit: Dictionary, foot: Vector2) -> void:
 	if frame == 0:
 		foot.y -= floorf(elapsed * 3.0) - floorf(elapsed * 3.0 / 2.0) * 2.0
 
-	var sprite_scale := clampf((size.y - 49.0) / 104.0, 0.40, 1.0) if size.y < 140 else 1.0
+	var sprite_scale := clampf((size.y - 37.0) / 104.0, 0.47, 1.0) if size.y < 140 else 1.0
 	draw_set_transform(foot, 0, Vector2.ONE * sprite_scale)
 	draw_rect(Rect2(-21, -3, 47, 5), Color("#181624"))
 	if enemy:
@@ -150,7 +152,7 @@ func _draw_actor(unit: Dictionary, foot: Vector2) -> void:
 	draw_rect(Rect2(foot.x - 30, foot.y + 6, 60, 7), Color("#b9a587"))
 	draw_rect(Rect2(foot.x - 29, foot.y + 7, 58, 5), Color("#181624"))
 	draw_rect(Rect2(foot.x - 29, foot.y + 7, width, 5), Color("#ef8d8f") if enemy else Color("#8adbb6"))
-	draw_string(ThemeDB.fallback_font, foot + Vector2(-25, 25), unit.name.get_slice(" ", 0),
+	draw_string(ThemeDB.fallback_font, foot + Vector2(-25, 19 if size.y < 120 else 25), unit.name.get_slice(" ", 0),
 		HORIZONTAL_ALIGNMENT_CENTER, 50, 11 if size.x < 600 else 14, Color("#f1e4d3"))
 
 func _draw_hero(unit: Dictionary) -> void:

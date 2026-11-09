@@ -2,6 +2,8 @@ extends CenterContainer
 
 const GameAudio = preload("res://scenes/game_audio.gd")
 const DesktopWindow = preload("res://scenes/desktop_window.gd")
+const Ui = preload("res://scenes/vigilia_theme.gd")
+const SkillGuide = preload("res://data/skill_guide.gd")
 const Arena = preload("res://scenes/arena.gd")
 const Expedition = preload("res://campaign/expedition.gd")
 const Heroes = preload("res://data/heroes.gd")
@@ -17,7 +19,14 @@ var status := Label.new()
 var arena := Arena.new()
 var sound := GameAudio.new()
 var layout := VBoxContainer.new()
-var details := VBoxContainer.new()
+var details := TabContainer.new()
+var team_panel := VBoxContainer.new()
+var prestige_panel := VBoxContainer.new()
+var settings_panel := VBoxContainer.new()
+var prestige_info := Label.new()
+var team_apply := Button.new()
+var item_grid := ItemList.new()
+var item_icons := {}
 var inventory := VBoxContainer.new()
 var compact := Button.new()
 var desktop: DesktopWindow
@@ -42,7 +51,6 @@ var last_saved_at := 0
 
 var gear_hero := OptionButton.new()
 var gear_slot := OptionButton.new()
-var gear_item := OptionButton.new()
 var gear_detail := Label.new()
 var equip_button := Button.new()
 var remove_button := Button.new()
@@ -68,12 +76,23 @@ func _ready() -> void:
 	layout.custom_minimum_size.x = 760
 	layout.add_theme_constant_override("separation", 7)
 	add_child(layout)
+	layout.theme = Ui.make_theme()
+	details.theme = layout.theme
+	for entry in [[team_panel, "Equipe"], [inventory, "Inventário"], [VBoxContainer.new(), "Habilidades"],
+			[prestige_panel, "Prestígio"], [settings_panel, "Configurações"]]:
+		var panel: VBoxContainer = entry[0]
+		panel.name = entry[1]
+		panel.add_theme_constant_override("separation", 8)
+		details.add_child(panel)
+	_build_skills(details.get_child(2))
+	team_panel.add_child(Ui.heading("Companhia da Vigília"))
 	title_label = $Title
 	remove_child(title_label)
 	layout.add_child(title_label)
+	status.add_theme_color_override("font_color", Ui.GOLD)
 	layout.add_child(status)
 	var formation := HBoxContainer.new()
-	details.add_child(formation)
+	team_panel.add_child(formation)
 	for index in 3:
 		var slot := VBoxContainer.new()
 		formation.add_child(slot)
@@ -89,6 +108,26 @@ func _ready() -> void:
 			choice.set_item_tooltip(choice.item_count - 1, hero.story)
 		var member := expedition.positions.find(index)
 		choice.select(expedition.selected[member] + 1 if member >= 0 else 0)
+	var portraits := HBoxContainer.new()
+	team_panel.add_child(portraits)
+	for hero in Heroes.ROSTER:
+		var portrait := TextureRect.new()
+		var atlas := AtlasTexture.new()
+		atlas.atlas = Arena.HERO_ATLASES[hero.role]
+		atlas.region = Rect2(25, 31, 78, 94)
+		portrait.texture = atlas
+		portrait.custom_minimum_size = Vector2(52, 62)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		portrait.tooltip_text = "%s · %s\n%d PV · %d ataque · %d defesa" % [hero.name, hero["class"], hero.max_hp, hero.power, hero.armor]
+		portraits.add_child(portrait)
+	team_apply.text = "Guardar formação"
+	team_apply.pressed.connect(func() -> void:
+		if _commit_formation():
+			_save()
+			_refresh())
+	team_panel.add_child(team_apply)
 	launch.text = "Iniciar expedição"
 	launch.pressed.connect(_start)
 	var actions := HBoxContainer.new()
@@ -122,10 +161,17 @@ func _ready() -> void:
 	drag.text = "Mover"
 	drag.button_down.connect(func() -> void: get_window().start_drag())
 	grip.text = "↘"
-	grip.tooltip_text = "Redimensionar"
+	grip.tooltip_text = "Redimensionar a janela"
+	swap.tooltip_text = "Alternar faixa inferior e janela flutuante"
+	manage.tooltip_text = "Abrir o livro da companhia"
 	grip.button_down.connect(func() -> void: get_window().start_resize(DisplayServer.WINDOW_EDGE_BOTTOM_RIGHT))
 	for control in [swap, manage, minimize, drag, grip]:
 		actions.add_child(control)
+	actions.add_theme_constant_override("separation", 5)
+	var divider := VSeparator.new()
+	actions.add_child(divider)
+	actions.move_child(divider, 3)
+	actions.move_child(swap, 5)
 	manager.title = "D20 · Gestão da Vigília"
 	manager.visible = false
 	manager.min_size = Vector2i(550, 300)
@@ -139,11 +185,8 @@ func _ready() -> void:
 	arena.custom_minimum_size.y = 228
 	layout.add_child(arena)
 	layout.add_child(details)
-	var open_inventory := CheckButton.new()
-	open_inventory.text = "Inventário"
-	open_inventory.button_pressed = true
-	open_inventory.toggled.connect(func(enabled: bool) -> void: inventory.visible = enabled)
-	details.add_child(open_inventory)
+	prestige_panel.add_child(Ui.heading("Legado da Vigília"))
+	prestige_panel.add_child(prestige_info)
 	var confirm := ConfirmationDialog.new()
 	confirm.title = "Prestígio da Vigília"
 	confirm.ok_button_text = "Recomeçar"
@@ -151,20 +194,20 @@ func _ready() -> void:
 	confirm.dialog_text = "Voltar à fase 1 e zerar o XP.
 A equipe e os itens ficam com você.
 Cada prestígio concede +4 PV e +1 dano a todos os heróis."
-	details.add_child(confirm)
+	prestige_panel.add_child(confirm)
 	ascend_button.text = "Prestígio"
 	ascend_button.tooltip_text = "Disponível após vencer a fase 20. Mantém itens e formação."
 	ascend_button.pressed.connect(func() -> void: confirm.popup_centered())
 	confirm.confirmed.connect(_ascend)
-	details.add_child(ascend_button)
+	prestige_panel.add_child(ascend_button)
 	feed.custom_minimum_size.y = 54
 	feed.scroll_following = true
-	details.add_child(feed)
-	details.add_child(save_notice)
-	details.add_child(inventory)
+	team_panel.add_child(feed)
+	team_panel.add_child(save_notice)
 	var volume_row := HBoxContainer.new()
 	volume_row.add_theme_constant_override("separation", 12)
-	inventory.add_child(volume_row)
+	settings_panel.add_child(Ui.heading("Som e apresentação"))
+	settings_panel.add_child(volume_row)
 	sound.effects_level = _saved_gain(saved, "effects_volume", 0.8)
 	sound.ambience_level = _saved_gain(saved, "ambience_volume", 0.5)
 	sound.set_level(_saved_gain(saved, "volume", 0.55))
@@ -210,15 +253,8 @@ Cada prestígio concede +4 PV e +1 dano a todos os heróis."
 func _start() -> void:
 	if expedition.active() or expedition.recovery_remaining(_now()) > 0:
 		return
-	var selected: Array[int] = []
-	var positions: Array[int] = []
-	for index in choices.size():
-		if choices[index].selected > 0:
-			selected.append(choices[index].selected - 1)
-			positions.append(index)
-	if not expedition.set_party(selected, positions):
+	if not _commit_formation():
 		repeat.set_pressed_no_signal(false)
-		status.text = "Selecione de um a três heróis diferentes."
 		return
 	_save()
 	expedition.start(randi(), _now())
@@ -226,11 +262,24 @@ func _start() -> void:
 	arena.present(expedition.battle.allies, expedition.battle.enemies, [])
 	_refresh_inventory()
 	feed.clear()
-	launch.disabled = true
 	for choice in choices:
 		choice.disabled = true
 	_refresh()
 	timer.start()
+
+func _commit_formation() -> bool:
+	var selected: Array[int] = []
+	var positions: Array[int] = []
+	for index in choices.size():
+		if choices[index].selected > 0:
+			selected.append(choices[index].selected - 1)
+			positions.append(index)
+	if not expedition.set_party(selected, positions):
+		save_notice.text = "Selecione de um a três heróis diferentes."
+		return false
+	if not expedition.active():
+		expedition.battle = null
+	return true
 
 func _now() -> int:
 	return int(Time.get_unix_time_from_system())
@@ -280,7 +329,11 @@ func _ascend() -> void:
 func _refresh() -> void:
 	arena.region_index = ((expedition.stage - 1) / 5) % Expedition.REGIONS.size()
 	ascend_button.disabled = not expedition.can_prestige()
-	status.text = "%s  /  Fase %d" % [expedition.region(), expedition.stage]
+	team_apply.disabled = expedition.active()
+	prestige_info.text = "Nível %d   •   Requisito: vencer a fase 20\nBônus atual: +%d PV / +%d dano   •   Próximo: +%d PV / +%d dano\nReinicia fase e XP. Preserva itens e formação." % [
+		expedition.prestige, expedition.prestige * 4, expedition.prestige,
+		(expedition.prestige + 1) * 4, expedition.prestige + 1]
+	status.text = "%s   ◆   Fase %d" % [expedition.region(), expedition.stage]
 	status.text += "  ·  Prestígio %d" % expedition.prestige
 	if is_compact and not expedition.last_loot.is_empty():
 		status.text += "  ·  Saque: " + Gear.RARITIES[expedition.last_loot.rarity]
@@ -331,17 +384,27 @@ func _build_inventory(layout: VBoxContainer) -> void:
 		gear_slot.add_item(slot_name)
 	equip_button.text = "Equipar"
 	remove_button.text = "Remover"
-	for control in [gear_hero, gear_slot, gear_item, equip_button, remove_button]:
+	for control in [gear_hero, gear_slot, equip_button, remove_button]:
 		row.add_child(control)
-	gear_item.fit_to_longest_item = false
-	gear_item.custom_minimum_size.x = 180
-	gear_item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.add_child(gear_detail)
+	var body := HBoxContainer.new()
+	layout.add_child(body)
+	item_grid.icon_mode = ItemList.ICON_MODE_TOP
+	item_grid.fixed_icon_size = Vector2i(30, 30)
+	item_grid.fixed_column_width = 105
+	item_grid.max_columns = 4
+	item_grid.same_column_width = true
+	item_grid.custom_minimum_size = Vector2(360, 128)
+	item_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(item_grid)
+	gear_detail.custom_minimum_size.x = 220
+	gear_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(gear_detail)
+	item_grid.item_selected.connect(func(_index: int) -> void: _describe_inventory())
 	gear_hero.item_selected.connect(func(_index: int) -> void: _refresh_inventory())
 	gear_slot.item_selected.connect(func(_index: int) -> void: _refresh_inventory())
-	gear_item.item_selected.connect(func(_index: int) -> void: _describe_inventory())
 	equip_button.pressed.connect(func() -> void:
-		if gear_item.selected >= 0 and expedition.equip(gear_hero.selected, gear_item.get_selected_id()):
+		var index := _selected_gear()
+		if index >= 0 and expedition.equip(gear_hero.selected, index):
 			sound.cue("ui")
 			_save()
 			_refresh_inventory())
@@ -352,18 +415,24 @@ func _build_inventory(layout: VBoxContainer) -> void:
 			_refresh_inventory())
 
 func _refresh_inventory() -> void:
-	gear_item.clear()
+	item_grid.clear()
 	for index in expedition.inventory.size():
 		var item: Dictionary = expedition.inventory[index]
 		if Gear.slot(item) == gear_slot.selected and Gear.eligible(item, gear_hero.selected):
-			gear_item.add_item(Gear.describe(item), index)
-	if gear_item.item_count == 0:
-		gear_item.add_item("Sem item compatível", 0)
-		gear_item.set_item_disabled(0, true)
-		gear_item.select(-1)
-	else:
-		gear_item.select(0)
+			var key := Gear.slot(item) * Gear.RARITIES.size() + int(item.rarity)
+			if not item_icons.has(key):
+				item_icons[key] = Ui.item_icon(Gear.slot(item), item.rarity)
+			var cell := item_grid.add_item(Gear.FAMILIES[item.family][0], item_icons[key])
+			item_grid.set_item_metadata(cell, index)
+			item_grid.set_item_custom_fg_color(cell, Ui.RARITY[item.rarity])
+			item_grid.set_item_tooltip(cell, Gear.describe(item))
+	if item_grid.item_count > 0:
+		item_grid.select(0)
 	_describe_inventory()
+
+func _selected_gear() -> int:
+	var selected := item_grid.get_selected_items()
+	return item_grid.get_item_metadata(selected[0]) if not selected.is_empty() else -1
 
 func _describe_inventory() -> void:
 	var worn: Dictionary = expedition.equipped[gear_hero.selected].get(gear_slot.selected, {})
@@ -371,8 +440,10 @@ func _describe_inventory() -> void:
 	var level := expedition.level_of(gear_hero.selected)
 	gear_detail.tooltip_text = "%s · nível %d · %d XP\nBase: %d PV, %d dano, %d defesa, %d velocidade" % [hero["class"], level, expedition.xp[gear_hero.selected], hero.max_hp, hero.power, hero.armor, hero.speed]
 	var equipped_label := "Vazio" if worn.is_empty() else Gear.describe(worn)
-	gear_detail.text = "Equipado: %s  |  Bolsa %d/%d" % [equipped_label, expedition.inventory.size(), expedition.INVENTORY_LIMIT]
-	equip_button.disabled = expedition.active() or gear_item.selected < 0
+	var index := _selected_gear()
+	var candidate := Gear.describe(expedition.inventory[index]) if index >= 0 else "Nenhum item compatível"
+	gear_detail.text = "EQUIPADO\n%s\n\nNA BOLSA\n%s\n\n%d / %d itens" % [equipped_label, candidate, expedition.inventory.size(), expedition.INVENTORY_LIMIT]
+	equip_button.disabled = expedition.active() or index < 0
 	remove_button.disabled = expedition.active() or worn.is_empty() or expedition.inventory.size() >= expedition.INVENTORY_LIMIT
 
 func _save() -> bool:
@@ -417,13 +488,17 @@ func _set_desktop(next: int, resize_window := true) -> void:
 	pinned.text = "Topo" if is_compact else "Sempre visível"
 	launch.text = "Iniciar" if is_compact else "Iniciar expedição"
 	repeat.text = "Auto" if is_compact else "Expedição automática"
-	compact.text = "Ampliar" if is_compact else "Faixa"
+	compact.text = "↗" if is_compact else "Faixa"
+	compact.tooltip_text = "Abrir visão expandida" if is_compact else "Ancorar acima da barra de tarefas"
+	manage.text = "▣ Gestão" if is_compact else "Gestão"
+	drag.text = "⠿ Mover"
+	drag.tooltip_text = "Segure e arraste pela alça"
 	swap.text = "Faixa" if floating else "Flutuar"
 	manage.visible = is_compact
 	minimize.visible = is_compact
 	drag.visible = floating
 	grip.visible = floating
-	arena.custom_minimum_size.y = 92 if is_compact else 208
+	arena.custom_minimum_size.y = 92 if is_compact else 178
 	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	Engine.max_fps = desktop.fps
 	_resize_layout()
@@ -453,7 +528,7 @@ func _open_manager() -> void:
 	details.reparent(manager_content)
 	details.show()
 	var area := desktop.usable()
-	manager.size = Vector2i(800, 440).min(area.size)
+	manager.size = Vector2i(820, 350).min(area.size)
 	manager.position = area.position + (area.size - manager.size) / 2
 	manager.show()
 	manager.grab_focus()
@@ -465,7 +540,15 @@ func _close_manager() -> void:
 
 func _build_desktop_settings() -> void:
 	var row := HBoxContainer.new()
-	details.add_child(row)
+	settings_panel.add_child(row)
+	var mode := OptionButton.new()
+	for name in ["Expandido", "Faixa inferior", "Flutuante"]:
+		mode.add_item(name)
+	mode.select(desktop.mode)
+	row.add_child(mode)
+	mode.item_selected.connect(func(index: int) -> void:
+		_set_desktop(index)
+		_save())
 	var position := OptionButton.new()
 	for label in ["Faixa à esquerda", "Faixa central", "Faixa à direita"]:
 		position.add_item(label)
@@ -495,3 +578,24 @@ func _build_desktop_settings() -> void:
 		desktop.fps = fps.get_selected_id()
 		Engine.max_fps = desktop.fps
 		_save())
+
+
+func _build_skills(panel: VBoxContainer) -> void:
+	panel.add_child(Ui.heading("Artes da Companhia"))
+	var select := OptionButton.new()
+	panel.add_child(select)
+	for hero in Heroes.ROSTER:
+		select.add_item(hero.name + " · " + hero["class"])
+	var guide := RichTextLabel.new()
+	guide.custom_minimum_size.y = 155
+	panel.add_child(guide)
+	var show_kit := func(index: int) -> void:
+		guide.clear()
+		guide.add_text("AUTOMÁTICAS  /  A IA escolhe conforme alvo, risco e recarga.\n")
+		for line in SkillGuide.KITS[index].slice(0, 4):
+			guide.add_text("  •  " + line + "\n")
+		guide.add_text("PASSIVAS  /  Ativadas por condição de combate.\n")
+		for line in SkillGuide.KITS[index].slice(4):
+			guide.add_text("  •  " + line + "\n")
+	select.item_selected.connect(show_kit)
+	show_kit.call(0)

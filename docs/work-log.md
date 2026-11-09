@@ -26,3 +26,7 @@ Baseline b4ed956. Validamos as dez skills e o runner existente, auditamos os mó
 ## Ciclo visual
 
 Retomada em 64c25f5. Clique na build anterior avançou à fase 2 e gerou loot. Integração em scenes/arena.gd, scenes/main.gd, assets/provisional, project.godot e tests/smoke.gd. Verificação com scripts/check.ps1 -Export e automação Win32 usando save descartável. Capturas em builds/validation. Commit 31e25b5. Próximo passo em progress.md.
+
+## 9 de novembro — redesign
+
+Baseline 14fa022 limpo. Tema e abas adicionados em scenes/vigilia_theme.gd e scenes/main.gd, guia em data/skill_guide.gd e HUD em scenes/arena.gd. scripts/check.ps1 -Export passou. Ensaios Win32 com fixture fase 21 e cinco raridades confirmaram grade, equipar/remover e abas. O log de teste não apresentou erros. Não medimos desempenho neste ciclo. O clique no diálogo de prestígio ficou pendente.

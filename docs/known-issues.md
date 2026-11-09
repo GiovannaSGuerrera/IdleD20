@@ -18,3 +18,5 @@
 - Investigação prioritária: encerramento durante a primeira sessão compacta do alpha, sem erro no log. O save permaneceu legível.
 
 - Desktop: passagem de cliques no interior transparente não comprovada. A área da janela ainda captura o clique no ambiente testado. Painel unificado ainda carece de abas de habilidades/progressão, retratos, grade de inventário e opções de opacidade, escala e notificações. Matriz DPI/monitores e desempenho representativo pendentes.
+
+- Redesign: passagem de cliques no interior do flutuante continua desativada. O inventário lista itens compatíveis com o herói e espaço escolhidos. Não há descarte. Os ícones originais cobrem os espaços de equipamento; a iconografia completa de combate e configurações continua parcial. Faltam confirmação/cancelamento e troca de formação por clique nesta revisão, além de DPI e revisão em outros monitores.

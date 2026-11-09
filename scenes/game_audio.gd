@@ -28,7 +28,8 @@ func _ready() -> void:
 		players.append(player)
 	add_child(ambience)
 	ambience.stream = _synthesize(55.0, 55.0, 4.0, true)
-	ambience.play()
+	if DisplayServer.get_name() != "headless":
+		ambience.play()
 	set_level(level)
 
 func set_level(value: float) -> void:
@@ -39,7 +40,7 @@ func _process(_delta: float) -> void:
 	ambience.stream_paused = level <= 0.0 or ambience_level <= 0.0 or get_window().mode == Window.MODE_MINIMIZED
 
 func cue(key: String) -> void:
-	if level <= 0.0 or effects_level <= 0.0 or get_window().mode == Window.MODE_MINIMIZED:
+	if DisplayServer.get_name() == "headless" or level <= 0.0 or effects_level <= 0.0 or get_window().mode == Window.MODE_MINIMIZED:
 		return
 	for player in players:
 		if not player.playing:

@@ -58,3 +58,7 @@ Baseline d5951e0 auditado. Dez passivas condicionais substituem os bônus de fic
 ## Desktop companion
 
 Dois modos integrados ao mesmo estado. Use Faixa ou Flutuar. Gestão abre em janela própria sem parar a arena. Preferências de posição, tamanho, alinhamento, altura, FPS e topo persistem. Veja desktop-compatibility.md para evidências e critérios ainda abertos.
+
+## Redesign cirúrgico
+
+Gestão com cinco abas, miniaturas, grade de inventário e comparação, guia de habilidades, informação de prestígio e configurações. HUD unificado. Capturas vigilia-*.png e validação por clique registradas. Próximo passo: roteiro completo do diálogo de prestígio e troca de formação na janela de gestão.

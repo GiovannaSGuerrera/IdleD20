@@ -57,3 +57,7 @@ No segundo ensaio Windows, passaram os três estados de janela durante 75 s de c
 ## Desktop companion
 
 Exportação Windows e testes de campanha, interface e 2.000 confrontos passaram. O smoke alterna os modos em combate e confirma identidade da instância Battle. Executável independente abriu faixa e flutuante; transparência visual, arraste, redimensionamento, restauração da geometria, flag de topo, gestão e save em minimização foram exercitados. Capturas em builds/validation/desktop-faixa.png, desktop-flutuante.png e desktop-gestao.png. Testes físicos de equipamento e formação na nova gestão, DPI e comparação de desempenho ainda estão pendentes. Veja desktop-compatibility.md.
+
+## Redesign da Vigília
+
+Build Windows exportada e rodada fora do editor. scripts/check.ps1 -Export passou em 2.000 confrontos e nos runners de campanha e cena. O teste de cena escolhe o segundo item da grade e confere o item equipado. No executável, cliques abriram a gestão, percorreram as cinco abas, selecionaram uma espada lendária e acionaram Equipar e Remover. O save descartável confirmou raridade 4 equipada e espaço vazio após remoção. Flutuante e faixa capturados. A tentativa do diálogo de prestígio na nova gestão não produziu evidência de confirmação ou cancelamento. Troca de formação e alteração de volume por clique não concluídas. Preferências ainda usam o formato anterior; não houve repetição completa da validação de todas as preferências.

@@ -15,9 +15,16 @@ func _check() -> void:
 		quit(1)
 		return
 	view.expedition.inventory.append({"family": 0, "rarity": 0, "quality": 3})
+	view.expedition.inventory.append({"family": 0, "rarity": 4, "quality": 9})
 	view._refresh_inventory()
+	if view.details.get_tab_count() != 5 or view.item_grid.item_count != 2:
+		push_error("Management tabs or inventory grid missing")
+		quit(1)
+		return
+	view.item_grid.select(1)
+	view.item_grid.item_selected.emit(1)
 	view.equip_button.pressed.emit()
-	if not view.expedition.equipped[0].has(0):
+	if not view.expedition.equipped[0].has(0) or view.expedition.equipped[0][0].quality != 9:
 		push_error("Inventory UI did not equip the selected item")
 		quit(1)
 		return
