@@ -53,3 +53,7 @@ A build abriu fora da Godot e executou duas formações na fase 20. Capturas do 
 Exportação Windows aprovada. Testes de campanha e cena e regressão de 2.000 batalhas passaram. Dez passivas condicionais cobertas por testes direcionados. A simulação de 6.000 batalhas e três ciclos de prestígio está registrada em balance.md. A build iniciou fora do editor, rodou após prestígio e persistiu fase, equipamento e XP. A primeira sessão de estabilidade encerrou durante a amostra compacta. Consulte performance-report.md. Escuta humana, revisão integral da interface e de cada transição na arena permanecem abertas. SHA-256 2751D13C2189FF7344B27BE4225D067B1C30C0944CC90FAA048CD086D843422B.
 
 No segundo ensaio Windows, passaram os três estados de janela durante 75 s de combate automático. A campanha persistiu até a fase 25. O primeiro encerramento permanece sem causa identificada. As amostras não validam sessões de horas.
+
+## Desktop companion
+
+Exportação Windows e testes de campanha, interface e 2.000 confrontos passaram. O smoke alterna os modos em combate e confirma identidade da instância Battle. Executável independente abriu faixa e flutuante; transparência visual, arraste, redimensionamento, restauração da geometria, flag de topo, gestão e save em minimização foram exercitados. Capturas em builds/validation/desktop-faixa.png, desktop-flutuante.png e desktop-gestao.png. Testes físicos de equipamento e formação na nova gestão, DPI e comparação de desempenho ainda estão pendentes. Veja desktop-compatibility.md.

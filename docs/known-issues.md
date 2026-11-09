@@ -16,3 +16,5 @@
 - Retoques de contorno e iluminação, interface final, música e embalagem de distribuição.
 
 - Investigação prioritária: encerramento durante a primeira sessão compacta do alpha, sem erro no log. O save permaneceu legível.
+
+- Desktop: passagem de cliques no interior transparente não comprovada. A área da janela ainda captura o clique no ambiente testado. Painel unificado ainda carece de abas de habilidades/progressão, retratos, grade de inventário e opções de opacidade, escala e notificações. Matriz DPI/monitores e desempenho representativo pendentes.

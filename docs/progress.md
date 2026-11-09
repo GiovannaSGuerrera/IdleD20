@@ -54,3 +54,7 @@ Cinco inimigos com quatro poses específicas, feedback de escudo/crítico, efeit
 ## Alpha interno
 
 Baseline d5951e0 auditado. Dez passivas condicionais substituem os bônus de ficha, sem mudar o formato do save. Controles separados de volume, efeitos e ambiência, com pausa de ambiência ao minimizar. Ajustado tempo de ataque, habilidade e recuperação visual. Roteiro humano em COMO_TESTAR_ALPHA.md.
+
+## Desktop companion
+
+Dois modos integrados ao mesmo estado. Use Faixa ou Flutuar. Gestão abre em janela própria sem parar a arena. Preferências de posição, tamanho, alinhamento, altura, FPS e topo persistem. Veja desktop-compatibility.md para evidências e critérios ainda abertos.

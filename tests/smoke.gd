@@ -26,6 +26,14 @@ func _check() -> void:
 		push_error("Expedition did not start through the main scene")
 		quit(1)
 		return
+	var same_battle = view.expedition.battle
+	view._set_desktop(view.DesktopWindow.Mode.FLOATING)
+	if view.expedition.battle != same_battle or not view.expedition.active() or not view.is_compact:
+		push_error("Floating mode replaced the active expedition")
+		quit(1)
+		return
+	view._set_desktop(view.DesktopWindow.Mode.STRIP)
+	view._set_desktop(view.DesktopWindow.Mode.EXPANDED)
 	view._tick()
 	if view.arena.effects.is_empty() or view.arena.actors.size() != view.expedition.battle.allies.size() + view.expedition.battle.enemies.size():
 		push_error("Arena did not receive real combat events and units")

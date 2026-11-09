@@ -1,6 +1,7 @@
 extends CenterContainer
 
 const GameAudio = preload("res://scenes/game_audio.gd")
+const DesktopWindow = preload("res://scenes/desktop_window.gd")
 const Arena = preload("res://scenes/arena.gd")
 const Expedition = preload("res://campaign/expedition.gd")
 const Heroes = preload("res://data/heroes.gd")
@@ -19,6 +20,16 @@ var layout := VBoxContainer.new()
 var details := VBoxContainer.new()
 var inventory := VBoxContainer.new()
 var compact := Button.new()
+var desktop: DesktopWindow
+var title_label: Label
+var swap := Button.new()
+var manage := Button.new()
+var minimize := Button.new()
+var drag := Button.new()
+var grip := Button.new()
+var manager := Window.new()
+var manager_content := VBoxContainer.new()
+var last_area := Rect2i()
 var pinned := CheckButton.new()
 var is_compact := false
 var feed := RichTextLabel.new()
@@ -42,6 +53,7 @@ func _ready() -> void:
 	var test_path := OS.get_environment("D20_SMOKE_SAVE")
 	if not test_path.is_empty():
 		save_path = test_path
+	desktop = DesktopWindow.new(get_window())
 	var saved := SaveStore.read(save_path)
 	if not expedition.restore(saved):
 		saved = SaveStore.read(save_path + ".bak")
@@ -53,19 +65,12 @@ func _ready() -> void:
 	if stamp is int and stamp > 0:
 		last_saved_at = stamp
 	offline.set_pressed_no_signal(saved.get("offline_enabled") == true)
-	if offline.button_pressed and _now() > last_saved_at:
-		var before := expedition.snapshot()
-		var summary := Offline.simulate(expedition, last_saved_at, _now())
-		if _save():
-			save_notice.text = "Offline: %d vitórias, %d derrotas, %d itens." % [summary.wins, summary.losses, summary.items]
-		else:
-			expedition.restore(before)
 	layout.custom_minimum_size.x = 760
 	layout.add_theme_constant_override("separation", 7)
 	add_child(layout)
-	var title: Label = $Title
-	remove_child(title)
-	layout.add_child(title)
+	title_label = $Title
+	remove_child(title_label)
+	layout.add_child(title_label)
 	layout.add_child(status)
 	var formation := HBoxContainer.new()
 	details.add_child(formation)
@@ -101,8 +106,36 @@ func _ready() -> void:
 	compact.pressed.connect(func() -> void: _set_compact(not is_compact))
 	actions.add_child(compact)
 	pinned.text = "Sempre visível"
-	pinned.toggled.connect(func(enabled: bool) -> void: get_window().always_on_top = enabled)
+	pinned.toggled.connect(func(enabled: bool) -> void:
+		desktop.pinned = enabled
+		get_window().always_on_top = enabled
+		_save())
 	actions.add_child(pinned)
+	swap.pressed.connect(func() -> void:
+		_set_desktop(DesktopWindow.Mode.STRIP if desktop.mode == DesktopWindow.Mode.FLOATING else DesktopWindow.Mode.FLOATING)
+		_save())
+	manage.text = "Gestão"
+	manage.pressed.connect(_open_manager)
+	minimize.text = "—"
+	minimize.tooltip_text = "Minimizar"
+	minimize.pressed.connect(func() -> void: get_window().mode = Window.MODE_MINIMIZED)
+	drag.text = "Mover"
+	drag.button_down.connect(func() -> void: get_window().start_drag())
+	grip.text = "↘"
+	grip.tooltip_text = "Redimensionar"
+	grip.button_down.connect(func() -> void: get_window().start_resize(DisplayServer.WINDOW_EDGE_BOTTOM_RIGHT))
+	for control in [swap, manage, minimize, drag, grip]:
+		actions.add_child(control)
+	manager.title = "D20 · Gestão da Vigília"
+	manager.visible = false
+	manager.min_size = Vector2i(550, 300)
+	manager.close_requested.connect(_close_manager)
+	add_child(manager)
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	manager.add_child(scroll)
+	manager_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(manager_content)
 	arena.custom_minimum_size.y = 228
 	layout.add_child(arena)
 	layout.add_child(details)
@@ -118,13 +151,13 @@ func _ready() -> void:
 	confirm.dialog_text = "Voltar à fase 1 e zerar o XP.
 A equipe e os itens ficam com você.
 Cada prestígio concede +4 PV e +1 dano a todos os heróis."
-	add_child(confirm)
+	details.add_child(confirm)
 	ascend_button.text = "Prestígio"
 	ascend_button.tooltip_text = "Disponível após vencer a fase 20. Mantém itens e formação."
 	ascend_button.pressed.connect(func() -> void: confirm.popup_centered())
 	confirm.confirmed.connect(_ascend)
 	details.add_child(ascend_button)
-	feed.custom_minimum_size.y = 62
+	feed.custom_minimum_size.y = 54
 	feed.scroll_following = true
 	details.add_child(feed)
 	details.add_child(save_notice)
@@ -142,16 +175,37 @@ Cada prestígio concede +4 PV e +1 dano a todos os heróis."
 		sound.ambience_level = value
 		sound.set_level(sound.level))
 	_build_inventory(inventory)
+	var preferences: Variant = saved.get("desktop", {})
+	if preferences is Dictionary:
+		desktop.restore(preferences)
+	_build_desktop_settings()
 	add_child(timer)
 	timer.wait_time = 0.65
 	timer.timeout.connect(_tick)
-	get_window().focus_entered.connect(func() -> void: Engine.max_fps = 60)
+	get_window().focus_entered.connect(func() -> void: Engine.max_fps = desktop.fps)
 	get_window().focus_exited.connect(func() -> void: Engine.max_fps = 15)
-	Engine.max_fps = 60
+	Engine.max_fps = desktop.fps
 	if expedition.recovery_remaining(_now()) > 0:
 		timer.start()
 	_refresh()
 	_refresh_inventory()
+	var initial := desktop.mode
+	desktop.mode = DesktopWindow.Mode.EXPANDED
+	_set_desktop(initial, false)
+	if offline.button_pressed and _now() > last_saved_at:
+		var before := expedition.snapshot()
+		var summary := Offline.simulate(expedition, last_saved_at, _now())
+		if _save():
+			save_notice.text = "Offline: %d vitórias, %d derrotas, %d itens." % [summary.wins, summary.losses, summary.items]
+		else:
+			expedition.restore(before)
+	_refresh()
+	_refresh_inventory()
+	var monitor := Timer.new()
+	monitor.wait_time = 1.0
+	monitor.autostart = true
+	monitor.timeout.connect(_check_work_area)
+	add_child(monitor)
 
 func _start() -> void:
 	if expedition.active() or expedition.recovery_remaining(_now()) > 0:
@@ -228,6 +282,8 @@ func _refresh() -> void:
 	ascend_button.disabled = not expedition.can_prestige()
 	status.text = "%s  /  Fase %d" % [expedition.region(), expedition.stage]
 	status.text += "  ·  Prestígio %d" % expedition.prestige
+	if is_compact and not expedition.last_loot.is_empty():
+		status.text += "  ·  Saque: " + Gear.RARITIES[expedition.last_loot.rarity]
 	if expedition.stage % 5 == 0:
 		status.text += " · Chefe"
 	var remaining := expedition.recovery_remaining(_now())
@@ -321,6 +377,7 @@ func _describe_inventory() -> void:
 
 func _save() -> bool:
 	var snapshot := expedition.snapshot()
+	snapshot.desktop = desktop.snapshot()
 	snapshot.volume = sound.level
 	snapshot.effects_volume = sound.effects_level
 	snapshot.ambience_volume = sound.ambience_level
@@ -337,14 +394,104 @@ func _notification(what: int) -> void:
 		_save()
 
 func _set_compact(enabled: bool) -> void:
-	is_compact = enabled
-	details.visible = not enabled
-	offline.visible = not enabled
-	pinned.text = "Topo" if enabled else "Sempre visível"
-	launch.text = "Iniciar" if enabled else "Iniciar expedição"
-	repeat.text = "Auto" if enabled else "Expedição automática"
-	compact.text = "Expandir" if enabled else "Compacto"
-	layout.custom_minimum_size.x = 470 if enabled else 760
-	arena.custom_minimum_size.y = 172 if enabled else 228
-	get_window().min_size = Vector2i(490, 300) if enabled else Vector2i(800, 620)
-	get_window().size = Vector2i(510, 310) if enabled else Vector2i(960, 670)
+	_set_desktop(DesktopWindow.Mode.STRIP if enabled else DesktopWindow.Mode.EXPANDED)
+	_save()
+
+func _set_desktop(next: int, resize_window := true) -> void:
+	if manager.visible:
+		_close_manager()
+	is_compact = next != DesktopWindow.Mode.EXPANDED
+	var floating := next == DesktopWindow.Mode.FLOATING
+	var floating_transparent := false
+	if resize_window or is_compact:
+		floating_transparent = desktop.apply(next)
+	last_area = desktop.usable()
+	arena.overlay = floating_transparent
+	arena.clip_contents = not floating
+	arena.queue_redraw()
+	title_label.visible = not is_compact
+	details.visible = not is_compact
+	offline.visible = not is_compact
+	pinned.set_pressed_no_signal(desktop.pinned)
+	get_window().always_on_top = desktop.pinned
+	pinned.text = "Topo" if is_compact else "Sempre visível"
+	launch.text = "Iniciar" if is_compact else "Iniciar expedição"
+	repeat.text = "Auto" if is_compact else "Expedição automática"
+	compact.text = "Ampliar" if is_compact else "Faixa"
+	swap.text = "Faixa" if floating else "Flutuar"
+	manage.visible = is_compact
+	minimize.visible = is_compact
+	drag.visible = floating
+	grip.visible = floating
+	arena.custom_minimum_size.y = 92 if is_compact else 208
+	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	Engine.max_fps = desktop.fps
+	_resize_layout()
+	if not get_window().size_changed.is_connected(_resize_layout):
+		get_window().size_changed.connect(_resize_layout)
+
+func _resize_layout() -> void:
+	if is_compact:
+		layout.custom_minimum_size = Vector2(maxi(460, get_window().size.x - 12), maxi(0, get_window().size.y - 8))
+	else:
+		layout.custom_minimum_size = Vector2(760, 0)
+
+func _check_work_area() -> void:
+	var area := desktop.usable()
+	if area == last_area or get_window().mode == Window.MODE_MINIMIZED:
+		return
+	last_area = area
+	if desktop.mode == DesktopWindow.Mode.STRIP:
+		desktop.dock(area)
+	elif desktop.mode == DesktopWindow.Mode.FLOATING:
+		desktop.apply(desktop.mode)
+
+func _open_manager() -> void:
+	if manager.visible:
+		manager.grab_focus()
+		return
+	details.reparent(manager_content)
+	details.show()
+	var area := desktop.usable()
+	manager.size = Vector2i(800, 440).min(area.size)
+	manager.position = area.position + (area.size - manager.size) / 2
+	manager.show()
+	manager.grab_focus()
+
+func _close_manager() -> void:
+	manager.hide()
+	details.reparent(layout)
+	details.visible = not is_compact
+
+func _build_desktop_settings() -> void:
+	var row := HBoxContainer.new()
+	details.add_child(row)
+	var position := OptionButton.new()
+	for label in ["Faixa à esquerda", "Faixa central", "Faixa à direita"]:
+		position.add_item(label)
+	row.add_child(position)
+	position.select(desktop.alignment)
+	position.item_selected.connect(func(index: int) -> void:
+		desktop.alignment = index
+		if desktop.mode == DesktopWindow.Mode.STRIP:
+			desktop.dock(desktop.usable())
+		_save())
+	var height := OptionButton.new()
+	for value in [160, 180, 210, 240]:
+		height.add_item("Faixa: %d px" % value, value)
+	row.add_child(height)
+	height.select(height.get_item_index(desktop.strip_height))
+	height.item_selected.connect(func(_index: int) -> void:
+		desktop.strip_height = height.get_selected_id()
+		if desktop.mode == DesktopWindow.Mode.STRIP:
+			desktop.dock(desktop.usable())
+		_save())
+	var fps := OptionButton.new()
+	for value in [15, 30, 60]:
+		fps.add_item("%d FPS" % value, value)
+	row.add_child(fps)
+	fps.select(fps.get_item_index(desktop.fps))
+	fps.item_selected.connect(func(_index: int) -> void:
+		desktop.fps = fps.get_selected_id()
+		Engine.max_fps = desktop.fps
+		_save())
