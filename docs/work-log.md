@@ -30,3 +30,7 @@ Retomada em 64c25f5. Clique na build anterior avançou à fase 2 e gerou loot. I
 ## 9 de novembro — redesign
 
 Baseline 14fa022 limpo. Tema e abas adicionados em scenes/vigilia_theme.gd e scenes/main.gd, guia em data/skill_guide.gd e HUD em scenes/arena.gd. scripts/check.ps1 -Export passou. Ensaios Win32 com fixture fase 21 e cinco raridades confirmaram grade, equipar/remover e abas. O log de teste não apresentou erros. Não medimos desempenho neste ciclo. O clique no diálogo de prestígio ficou pendente.
+
+## 11 de novembro
+
+Continuação do redesign a partir de 1f8e796. A confirmação foi movida da janela de diálogo para a aba Prestígio, com foco inicial em Cancelar. O smoke selecionou outra formação, alterou o volume, cancelou, confirmou e reinstanciou a cena com o save descartável. Exportação e regressão de 2.000 confrontos passaram. A tentativa de clique no executável abriu a aba, mas não confirmou o fluxo completo. Sem medição de desempenho.

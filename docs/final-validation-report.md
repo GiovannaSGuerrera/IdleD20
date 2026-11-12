@@ -61,3 +61,5 @@ Exportação Windows e testes de campanha, interface e 2.000 confrontos passaram
 ## Redesign da Vigília
 
 Build Windows exportada e rodada fora do editor. scripts/check.ps1 -Export passou em 2.000 confrontos e nos runners de campanha e cena. O teste de cena escolhe o segundo item da grade e confere o item equipado. No executável, cliques abriram a gestão, percorreram as cinco abas, selecionaram uma espada lendária e acionaram Equipar e Remover. O save descartável confirmou raridade 4 equipada e espaço vazio após remoção. Flutuante e faixa capturados. A tentativa do diálogo de prestígio na nova gestão não produziu evidência de confirmação ou cancelamento. Troca de formação e alteração de volume por clique não concluídas. Preferências ainda usam o formato anterior; não houve repetição completa da validação de todas as preferências.
+
+A confirmação de prestígio agora ocorre na própria aba. O smoke da cena cobre mudança de formação, volume, cancelamento, confirmação e recarga do save. O executável foi iniciado no Windows, mas o roteiro por clique para essas três operações continua pendente.

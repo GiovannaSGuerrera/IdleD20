@@ -62,3 +62,5 @@ Dois modos integrados ao mesmo estado. Use Faixa ou Flutuar. Gestão abre em jan
 ## Redesign cirúrgico
 
 Gestão com cinco abas, miniaturas, grade de inventário e comparação, guia de habilidades, informação de prestígio e configurações. HUD unificado. Capturas vigilia-*.png e validação por clique registradas. Próximo passo: roteiro completo do diálogo de prestígio e troca de formação na janela de gestão.
+
+A confirmação de prestígio está integrada à aba. Cancelar conserva a fase, e a confirmação conserva formação e preferências de áudio após reabrir, conforme o teste da cena.

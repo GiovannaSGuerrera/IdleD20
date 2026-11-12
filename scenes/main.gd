@@ -24,6 +24,9 @@ var team_panel := VBoxContainer.new()
 var prestige_panel := VBoxContainer.new()
 var settings_panel := VBoxContainer.new()
 var prestige_info := Label.new()
+var prestige_confirmation := VBoxContainer.new()
+var prestige_confirm := Button.new()
+var prestige_cancel := Button.new()
 var team_apply := Button.new()
 var item_grid := ItemList.new()
 var item_icons := {}
@@ -187,19 +190,24 @@ func _ready() -> void:
 	layout.add_child(details)
 	prestige_panel.add_child(Ui.heading("Legado da Vigília"))
 	prestige_panel.add_child(prestige_info)
-	var confirm := ConfirmationDialog.new()
-	confirm.title = "Prestígio da Vigília"
-	confirm.ok_button_text = "Recomeçar"
-	confirm.cancel_button_text = "Cancelar"
-	confirm.dialog_text = "Voltar à fase 1 e zerar o XP.
-A equipe e os itens ficam com você.
-Cada prestígio concede +4 PV e +1 dano a todos os heróis."
-	prestige_panel.add_child(confirm)
-	ascend_button.text = "Prestígio"
+	ascend_button.text = "Prestigiar"
 	ascend_button.tooltip_text = "Disponível após vencer a fase 20. Mantém itens e formação."
-	ascend_button.pressed.connect(func() -> void: confirm.popup_centered())
-	confirm.confirmed.connect(_ascend)
+	ascend_button.pressed.connect(func() -> void: _show_prestige_confirmation(true))
 	prestige_panel.add_child(ascend_button)
+	var warning := Label.new()
+	warning.text = "Reiniciar a campanha e zerar o XP agora?"
+	prestige_confirmation.add_child(warning)
+	var decision := HBoxContainer.new()
+	prestige_confirmation.add_child(decision)
+	prestige_confirm.text = "Recomeçar"
+	prestige_cancel.text = "Cancelar"
+	decision.add_child(prestige_confirm)
+	decision.add_child(prestige_cancel)
+	prestige_cancel.pressed.connect(func() -> void: _show_prestige_confirmation(false))
+	prestige_confirm.pressed.connect(_ascend)
+	prestige_panel.add_child(prestige_confirmation)
+	prestige_confirmation.hide()
+	details.tab_changed.connect(func(_index: int) -> void: _show_prestige_confirmation(false))
 	feed.custom_minimum_size.y = 54
 	feed.scroll_following = true
 	team_panel.add_child(feed)
@@ -312,7 +320,14 @@ func _tick() -> void:
 		_save()
 		_refresh_inventory()
 
+func _show_prestige_confirmation(open: bool) -> void:
+	prestige_confirmation.visible = open and expedition.can_prestige()
+	ascend_button.visible = not prestige_confirmation.visible
+	if prestige_confirmation.visible:
+		prestige_cancel.grab_focus()
+
 func _ascend() -> void:
+	_show_prestige_confirmation(false)
 	var previous := expedition.snapshot()
 	if not expedition.ascend():
 		return
@@ -329,6 +344,8 @@ func _ascend() -> void:
 func _refresh() -> void:
 	arena.region_index = ((expedition.stage - 1) / 5) % Expedition.REGIONS.size()
 	ascend_button.disabled = not expedition.can_prestige()
+	if ascend_button.disabled:
+		_show_prestige_confirmation(false)
 	team_apply.disabled = expedition.active()
 	prestige_info.text = "Nível %d   •   Requisito: vencer a fase 20\nBônus atual: +%d PV / +%d dano   •   Próximo: +%d PV / +%d dano\nReinicia fase e XP. Preserva itens e formação." % [
 		expedition.prestige, expedition.prestige * 4, expedition.prestige,
@@ -365,6 +382,7 @@ func _add_gain(row: HBoxContainer, label_text: String, initial: float, apply: Ca
 	label.text = label_text
 	row.add_child(label)
 	var slider := HSlider.new()
+	slider.name = label_text
 	slider.max_value = 1.0
 	slider.step = 0.05
 	slider.value = initial
@@ -534,6 +552,7 @@ func _open_manager() -> void:
 	manager.grab_focus()
 
 func _close_manager() -> void:
+	_show_prestige_confirmation(false)
 	manager.hide()
 	details.reparent(layout)
 	details.visible = not is_compact

@@ -112,5 +112,33 @@ func _check() -> void:
 		push_error("Death animation restarted on the next combat round")
 		quit(1)
 		return
+	restored.expedition.stage = 21
+	restored.expedition.recovery_until = 0
+	restored.choices[1].select(3)
+	restored.team_apply.pressed.emit()
+	var expected_party: Array[int] = [0, 2, 3]
+	if restored.expedition.selected != expected_party:
+		push_error("Formation controls failed to save the selected hero")
+		quit(1)
+		return
+	restored.settings_panel.find_child("Volume", true, false).value = 0.25
+	restored.ascend_button.pressed.emit()
+	if not restored.prestige_confirmation.visible or restored.expedition.stage != 21:
+		push_error("Prestige must require a second action")
+		quit(1)
+		return
+	restored.prestige_cancel.pressed.emit()
+	if restored.prestige_confirmation.visible or restored.expedition.stage != 21:
+		push_error("Cancelling prestige altered the campaign")
+		quit(1)
+		return
+	restored.ascend_button.pressed.emit()
+	restored.prestige_confirm.pressed.emit()
+	var after_prestige := scene.instantiate()
+	root.add_child(after_prestige)
+	if after_prestige.expedition.stage != 1 or after_prestige.expedition.prestige != 1 or after_prestige.expedition.selected != expected_party or not is_equal_approx(after_prestige.sound.level, 0.25):
+		push_error("Prestige, party or volume did not persist")
+		quit(1)
+		return
 	print("PASS main scene, formation, arena animation state, equipment UI, reload and repeat")
 	quit()
