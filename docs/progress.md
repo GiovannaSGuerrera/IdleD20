@@ -1,23 +1,20 @@
 # Progresso
 
-## Entregue
+## Estado atual — base de código validada em 64a309c
 
-- Fundação Godot 4.7.2, Git, auditoria, cena e exportação Windows x64.
-- Motor determinístico de d20 com armadura, crítico, cura, escudo e IA por papel.
-- Cinco heróis originais, escolha de até três, fases, chefes, regiões rotativas e XP individual.
-- Interface temporária de texto para testar expedições no executável.
+- Arena 2D e modo compacto, janela de gestão com cinco abas, seleção de equipe, habilidades, inventário, prestígio e configurações.
+- Sistemas integrados de combate, progressão, equipamento, persistência, recuperação e progresso offline.
+- Capturas da arena e das telas de gestão estão em `docs/images/` e também são exibidas no README.
+- Arte dos personagens e áudio continuam recursos de playtest; a validação humana e a revisão por clique de alguns fluxos ainda estão pendentes.
 
-## Verificado
+## Verificação documentada
 
-- 2.000 confrontos reproduzíveis sem falhas.
-- Smoke test inicia e resolve expedição pela cena, confere controle de formação e XP.
-- Executável exportado abriu no Windows com OpenGL 3.3 na RTX 2080 e encerrou com código zero.
+- A regressão de `scripts/check.ps1 -Export` no checkpoint 64a309c passou com 2.000 confrontos, testes de campanha e smoke test da cena; veja [relatório de validação](final-validation-report.md).
+- A build Windows foi exportada e iniciada. A tentativa de automação de cliques não validou completamente o fluxo final de gestão.
 
 ## Retomada
 
-Execute `git log -1 --oneline` para o commit atual e `pwsh -File scripts/check.ps1 -Export` para validar e reconstruir. Próxima tarefa: simulação de campanha longa por formação e implementação de prestígio.
-
-Consulte [limitações](known-issues.md) para pendências e [auditoria](environment-audit.md) para ferramentas.
+Execute `git log -1 --oneline` para identificar o checkpoint e `pwsh -File scripts/check.ps1 -Export` para rodar a regressão e reconstruir. Consulte [pendências conhecidas](known-issues.md), [limitações de desktop](desktop-compatibility.md) e [relatório de validação](final-validation-report.md) antes de ampliar os testes.
 
 ## Checkpoint integrado de 8 de novembro
 

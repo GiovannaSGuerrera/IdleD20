@@ -34,3 +34,7 @@ Baseline 14fa022 limpo. Tema e abas adicionados em scenes/vigilia_theme.gd e sce
 ## 11 de novembro
 
 Continuação do redesign a partir de 1f8e796. A confirmação foi movida da janela de diálogo para a aba Prestígio, com foco inicial em Cancelar. O smoke selecionou outra formação, alterou o volume, cancelou, confirmou e reinstanciou a cena com o save descartável. Exportação e regressão de 2.000 confrontos passaram. A tentativa de clique no executável abriu a aba, mas não confirmou o fluxo completo. Sem medição de desempenho.
+
+## 2 de dezembro — documentação visual
+
+Reescrito `README.md` em português com resumo do jogo, passos para jogar, requisitos de Godot/exportação, salvamento, estrutura do projeto, estado alpha e links para documentação de suporte. Copiadas sete capturas de validação de `builds/validation/` para `docs/images/` para que apareçam no GitHub. Atualizado o resumo corrente em `docs/progress.md`. Verificação documental: conferidos caminhos das imagens e links locais; testes de código não executados porque esta alteração é de documentação e capturas.
